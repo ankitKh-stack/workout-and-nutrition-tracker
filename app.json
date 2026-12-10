@@ -36,6 +36,14 @@
       ]
     ],
     "scheme": "wntracker",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/5edcd18e-07d2-4b28-9740-fc0f8e83fc7b",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "extra": {
       "router": {
         "asyncRoutes": {

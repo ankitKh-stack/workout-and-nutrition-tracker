@@ -88,3 +88,7 @@ Screens never write SQL directly; everything goes through `src/data/repository.t
 ## Specification
 
 [SPEC.md](SPEC.md) is the source of truth for behaviour: screens, user flows, data model, storage and the decisions made so far. Update it alongside any change in behaviour.
+
+## Updating on your phone
+
+See [docs/distribution.md](docs/distribution.md) (and [ADR-0002](docs/adr/0002-android-distribution-and-ota-updates.md)) for the Android `preview` APK + EAS Update (OTA) workflow.

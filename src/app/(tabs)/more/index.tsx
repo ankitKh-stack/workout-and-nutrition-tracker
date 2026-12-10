@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import * as Updates from 'expo-updates';
 import { useRef, useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 
@@ -8,6 +9,12 @@ import { TargetsCard } from '@/components/TargetsCard';
 import { Button, Chevron, InlineError, ListRow, PageHeader, Segmented } from '@/components/ui';
 import { getDataSummary } from '@/data/repository';
 import { formatClock, MAX_REST_SECONDS, MIN_REST_SECONDS, stepRest } from '@/domain/restTimer';
+import {
+  applyDownloadedUpdate,
+  checkAndDownloadUpdate,
+  describeCurrentBuild,
+  type UpdateOutcome,
+} from '@/lib/appUpdates';
 import { backUp, exportCsv, pickBackup, restoreFrom } from '@/lib/backup';
 import { confirmAsync } from '@/lib/dialogs';
 import { formatDateLong, formatNumber, formatWeight, localDateString } from '@/lib/format';
@@ -28,6 +35,28 @@ export default function MoreScreen() {
   // One backup, export or restore at a time: the ref stops a fast second tap, the state greys the buttons.
   const busy = useRef(false);
   const [working, setWorking] = useState(false);
+  const { isUpdatePending } = Updates.useUpdates();
+  const [updateBusy, setUpdateBusy] = useState(false);
+  const [updateOutcome, setUpdateOutcome] = useState<UpdateOutcome | null>(null);
+  const updateReady = isUpdatePending || updateOutcome?.status === 'ready';
+
+  async function onCheckUpdate() {
+    if (updateBusy) return;
+    setUpdateBusy(true);
+    const outcome = await checkAndDownloadUpdate(Updates);
+    setUpdateOutcome(outcome);
+    setUpdateBusy(false);
+  }
+
+  async function onApplyUpdate() {
+    if (updateBusy) return;
+    setUpdateBusy(true);
+    const err = await applyDownloadedUpdate(Updates);
+    if (err) {
+      setUpdateOutcome(err);
+      setUpdateBusy(false);
+    }
+  }
 
   async function guarded(action: () => Promise<void>, failure: string) {
     if (busy.current) return;
@@ -197,6 +226,41 @@ export default function MoreScreen() {
             </>
           )}
         </View>
+
+        {Platform.OS !== 'web' ? (
+          <>
+            <Text style={styles.sectionTitle}>App updates</Text>
+            <View style={styles.card}>
+              <View style={{ gap: 2 }}>
+                <Text style={styles.bodyStrong}>Preview updates</Text>
+                <Text style={styles.small}>{describeCurrentBuild(Updates)}</Text>
+              </View>
+              {updateReady ? (
+                <Text style={styles.small}>Update downloaded. Restart to apply.</Text>
+              ) : updateOutcome?.status === 'up-to-date' ? (
+                <Text style={styles.small}>You are on the latest update.</Text>
+              ) : updateOutcome?.status === 'unavailable' ? (
+                <Text style={styles.small}>Over-the-air updates only run in installed preview builds.</Text>
+              ) : null}
+              {updateOutcome?.status === 'error' ? <InlineError>{updateOutcome.message}</InlineError> : null}
+              {updateReady ? (
+                <Button
+                  label="Restart to apply"
+                  icon="refresh"
+                  onPress={onApplyUpdate}
+                  disabled={updateBusy}
+                />
+              ) : (
+                <Button
+                  label={updateBusy ? 'Checking…' : 'Check for updates'}
+                  icon="cloud-download-outline"
+                  onPress={onCheckUpdate}
+                  disabled={updateBusy}
+                />
+              )}
+            </View>
+          </>
+        ) : null}
       </KeyboardAwareScroll>
     </View>
   );

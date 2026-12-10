@@ -1,0 +1,93 @@
+name: Preview Android Update
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      force_build:
+        description: Force a new preview Android APK build even if the native fingerprint matches an existing build
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: preview-android-update
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Check Android preview fingerprint
+        id: fingerprint
+        run: |
+          HASH=$(eas fingerprint:generate --platform android --build-profile preview --json --non-interactive | jq -r '.hash // empty')
+          if [ -z "$HASH" ]; then
+            echo "Failed to compute Android fingerprint hash." >&2
+            exit 1
+          fi
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
+
+          HAS_BUILD=$(eas build:list --platform android --build-profile preview --fingerprint-hash "$HASH" --limit 5 --json --non-interactive | jq -r 'any(.[]; .status == "FINISHED" or .status == "IN_PROGRESS" or .status == "IN_QUEUE" or .status == "NEW")')
+          echo "has_build=$HAS_BUILD" >> "$GITHUB_OUTPUT"
+
+      - name: Publish OTA update to preview channel
+        if: steps.fingerprint.outputs.has_build == 'true' && inputs.force_build != true
+        run: |
+          eas update --channel preview --platform android --auto --non-interactive
+          {
+            echo "### Preview OTA update published"
+            echo ""
+            echo "- **Channel:** \`preview\`"
+            echo "- **Android fingerprint:** \`${{ steps.fingerprint.outputs.hash }}\`"
+            echo "- **Action on phone:** Open the app (downloads in the background and applies on next restart), or tap **More → Check for updates → Restart to apply**."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Queue new preview Android APK build
+        if: steps.fingerprint.outputs.has_build != 'true' || inputs.force_build == true
+        run: |
+          BUILD_JSON=$(eas build --platform android --profile preview --non-interactive --no-wait --json)
+          BUILD_ID=$(printf '%s' "$BUILD_JSON" | jq -r '(if type == "array" then .[0] else . end) | .id // empty')
+          BUILD_URL=$(printf '%s' "$BUILD_JSON" | jq -r '(if type == "array" then .[0] else . end) | .buildDetailsPageUrl // empty')
+          {
+            echo "### New preview Android APK build queued"
+            echo ""
+            echo "Native fingerprint changed (or a rebuild was forced), so a new APK is building on EAS."
+            echo ""
+            echo "- **Android fingerprint:** \`${{ steps.fingerprint.outputs.hash }}\`"
+            if [ -n "$BUILD_URL" ]; then
+              echo "- **EAS build:** [Open build & install APK]($BUILD_URL)"
+            elif [ -n "$BUILD_ID" ]; then
+              echo "- **EAS build ID:** \`$BUILD_ID\` (open in your Expo dashboard to install the APK)"
+            fi
+            echo "- **Action on phone:** Once finished, install the new APK **over the existing app** (do not uninstall, so your local SQLite data stays intact)."
+          } >> "$GITHUB_STEP_SUMMARY"
