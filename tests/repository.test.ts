@@ -23,6 +23,7 @@ import {
   getExportRows,
   getSettings,
   getLoggingData,
+  getSwapData,
   getWorkoutDetail,
   getWorkoutPRs,
   listDays,
@@ -35,6 +36,7 @@ import {
   saveSetting,
   setVariationNote,
   startWorkout,
+  swapVariation,
   updateSetField,
   ValidationError,
 } from '../src/data/repository.ts';
@@ -194,6 +196,53 @@ test('swapping a variation never moves logged sets', async () => {
   assert.equal(data.sets.length, 0);
   assert.deepEqual(data.alsoLogged.map((v) => [v.name, v.count]), [['Bench', 2]]);
   assert.equal(await computeWorkoutVolume(db, workoutId), 1860);
+});
+
+test('swapping away from an untouched empty set keeps the original variation\'s history and last time', async () => {
+  const db = await openTestDb();
+  const day = await createDay(db, 'Push');
+  const bench = await addExercise(db, day, 'Bench');
+
+  // Workout 1: log Bench (original variation) and finish.
+  const w1 = await startWorkout(db, day);
+  const var1 = (await getLoggingData(db, w1, bench))!.selectedVariationId;
+  await logSet(db, w1, var1, 10, 60);
+  await finishWorkout(db, w1);
+  await tick();
+
+  // Workout 2: opening Bench adds an empty set row before the user swaps to Incline bench.
+  const w2 = await startWorkout(db, day);
+  await addSet(db, w2, var1);
+  const var2 = await createVariationAndSwap(db, w2, bench, 'Incline bench');
+  assert.deepEqual((await getLoggingData(db, w2, bench))!.alsoLogged, []);
+  await logSet(db, w2, var2, 12, 50);
+  await finishWorkout(db, w2);
+  await tick();
+
+  // Workout 2's detail and Bench's history should not include the untouched empty set.
+  assert.deepEqual((await getWorkoutDetail(db, w2))!.exercises.map((e) => e.variationId), [var2]);
+  assert.deepEqual((await getExerciseHistory(db, bench, var1))!.workouts.map((w) => w.workoutId), [w1]);
+
+  // Workout 3: swapping back to Bench still shows Workout 1's sets as last time and PR baseline.
+  const w3 = await startWorkout(db, day);
+  await swapVariation(db, w3, bench, var1);
+  const d3 = (await getLoggingData(db, w3, bench))!;
+  assert.deepEqual(d3.lastTime?.sets, [{ reps: 10, weight: 60, warmup: false, number: 1 }]);
+  await logSet(db, w3, var1, 12, 60);
+  await finishWorkout(db, w3);
+  assert.deepEqual(await getWorkoutPRs(db, w3), [
+    { label: 'Bench', setNumber: 1, reps: 12, weight: 60, lastReps: 10, lastWeight: 60 },
+  ]);
+
+  // Swap picker's lastDone ignores workouts that only had an empty set on a variation.
+  const w4 = await startWorkout(db, day);
+  const var3 = await createVariationAndSwap(db, w4, bench, 'Decline bench');
+  await addSet(db, w4, var3); // never typed into
+  await logSet(db, w4, var2, 10, 50);
+  await finishWorkout(db, w4);
+  const w5 = await startWorkout(db, day);
+  const swap = (await getSwapData(db, w5, bench))!;
+  assert.equal(swap.variations.find((v) => v.id === var3)!.lastDone, null);
 });
 
 test('removing a set removes its intensifier rows', async () => {

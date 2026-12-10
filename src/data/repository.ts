@@ -315,7 +315,7 @@ export async function getExerciseDeletionCounts(
     `SELECT
        (SELECT COUNT(*) FROM variation WHERE exercise_id = ?) AS variations,
        (SELECT COUNT(*) FROM workout_set s JOIN variation v ON v.id = s.variation_id
-        WHERE v.exercise_id = ? AND s.intensifier_id IS NULL) AS loggedSets`,
+        WHERE v.exercise_id = ? AND s.intensifier_id IS NULL AND ${LOGGED}) AS loggedSets`,
     exerciseId, exerciseId,
   );
   return row ?? { variations: 0, loggedSets: 0 };
@@ -507,7 +507,7 @@ function variationsIn(db: SQLiteDatabase, workoutId: string) {
   return db.getAllAsync<{ id: string; exercise: string; variation: string }>(
     `SELECT v.id, e.name AS exercise, v.name AS variation
      FROM variation v JOIN exercise e ON e.id = v.exercise_id
-     WHERE EXISTS (SELECT 1 FROM workout_set s WHERE s.workout_id = ? AND s.variation_id = v.id AND s.intensifier_id IS NULL)
+     WHERE EXISTS (SELECT 1 FROM workout_set s WHERE s.workout_id = ? AND s.variation_id = v.id AND s.intensifier_id IS NULL AND ${LOGGED})
      ORDER BY e.position ASC, v.created_at ASC`,
     workoutId,
   );
@@ -519,7 +519,7 @@ function lastWorkoutWith(db: SQLiteDatabase, variationId: string, excludeWorkout
     `SELECT w.id, w.date FROM workout w
      WHERE w.status = 'completed' AND w.id != ? AND EXISTS (
        SELECT 1 FROM workout_set s
-       WHERE s.workout_id = w.id AND s.variation_id = ? AND s.intensifier_id IS NULL)
+       WHERE s.workout_id = w.id AND s.variation_id = ? AND s.intensifier_id IS NULL AND ${LOGGED})
      ORDER BY w.started_at DESC LIMIT 1`,
     excludeWorkoutId, variationId,
   );
@@ -777,7 +777,7 @@ export async function getLoggingData(
   const alsoLogged = await db.getAllAsync<{ variationId: string; name: string; count: number }>(
     `SELECT v.id AS variationId, v.name, COUNT(*) AS count
      FROM workout_set s JOIN variation v ON v.id = s.variation_id
-     WHERE s.workout_id = ? AND v.exercise_id = ? AND v.id != ? AND s.intensifier_id IS NULL
+     WHERE s.workout_id = ? AND v.exercise_id = ? AND v.id != ? AND s.intensifier_id IS NULL AND ${LOGGED}
      GROUP BY v.id
      ORDER BY MIN(s.created_at) ASC`,
     workoutId, exerciseId, selectedId,
@@ -837,7 +837,7 @@ export async function getExerciseHistory(
     `SELECT w.id, w.date FROM workout w
      WHERE w.status = 'completed' AND EXISTS (
        SELECT 1 FROM workout_set s
-       WHERE s.workout_id = w.id AND s.variation_id = ? AND s.intensifier_id IS NULL)
+       WHERE s.workout_id = w.id AND s.variation_id = ? AND s.intensifier_id IS NULL AND ${LOGGED})
      ORDER BY w.started_at DESC LIMIT ${HISTORY_LIMIT}`,
     selectedId,
   );
@@ -1058,7 +1058,7 @@ export async function getSwapData(
   const variations = await db.getAllAsync<{ id: string; name: string; lastDone: string | null }>(
     `SELECT v.id, v.name,
        (SELECT MAX(w.date) FROM workout w JOIN workout_set s ON s.workout_id = w.id
-        WHERE w.status = 'completed' AND s.variation_id = v.id) AS lastDone
+        WHERE w.status = 'completed' AND s.variation_id = v.id AND ${LOGGED}) AS lastDone
      FROM variation v WHERE v.exercise_id = ?
      ORDER BY v.created_at ASC`,
     exerciseId,
