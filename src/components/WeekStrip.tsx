@@ -12,8 +12,8 @@ const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 /**
  * This week, Monday to Sunday, in the calendar's own shading: the home
  * screen's answer to "when did I last train, and how did it go?". Tapping it
- * opens the Calendar. Given `onSelect` (the Nutrition tab), each Date is tapped
- * on its own instead and `selected` is filled in.
+ * opens the Calendar. Given `onSelect` (the Nutrition tab), it is just the
+ * squares: each Date is tapped on its own and `selected` is filled in.
  */
 export function WeekStrip({
   workouts = [],
@@ -84,17 +84,7 @@ export function WeekStrip({
     </View>
   );
 
-  if (onSelect) {
-    return (
-      <View style={styles.card}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline' }}>
-          <Text style={[styles.sectionTitle, { flex: 1, marginTop: 0 }]}>This week</Text>
-          {selected ? <Text style={[styles.small, styles.number]}>{formatDateLong(selected)}</Text> : null}
-        </View>
-        {squares}
-      </View>
-    );
-  }
+  if (onSelect) return squares;
 
   return (
     <Pressable

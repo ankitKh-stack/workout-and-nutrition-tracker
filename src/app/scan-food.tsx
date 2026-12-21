@@ -1,13 +1,16 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, InlineError } from '@/components/ui';
 import { findFoodByBarcode } from '@/data/repository';
 import { draftRoute } from '@/lib/draftRoute';
 import { lookupBarcode, NOT_ANSWERING, OpenFoodFactsError } from '@/lib/openFoodFacts';
+import { fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
 type Scan =
@@ -16,12 +19,17 @@ type Scan =
   | { status: 'not-found'; barcode: string }
   | { status: 'error'; barcode: string; message: string };
 
+/** The box to aim at, and how far the shade around it reaches (past the edge of any phone or tablet). */
+const BOX = { width: 300, height: 170, radius: 20 };
+const SHADE = 1500;
+
 // Scan a barcode (issue #17): My foods first, offline, then Open Food Facts (ADR 0001).
 // A found product continues like a search result; an unknown one offers Create a food,
 // which keeps the barcode so the next scan finds the user's own copy.
 export default function ScanFoodScreen() {
   const db = useSQLiteContext();
-  const { styles, colors } = useTheme();
+  const { styles } = useTheme();
+  const insets = useSafeAreaInsets();
   const { date, meal } = useLocalSearchParams<{ date: string; meal: string }>();
   const [permission, requestPermission] = useCameraPermissions();
   const [scan, setScan] = useState<Scan>({ status: 'scanning' });
@@ -59,32 +67,51 @@ export default function ScanFoodScreen() {
     );
   }
 
+  const failed = scan.status === 'not-found' || scan.status === 'error';
+
   return (
-    <View style={styles.screen}>
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      <Stack.Screen options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, headerTintColor: '#fff', headerTitleStyle: { color: '#fff', fontFamily: fonts.semibold, fontSize: 17 } }} />
+      <StatusBar style="light" />
       <CameraView
         style={{ flex: 1 }}
         facing="back"
         barcodeScannerSettings={{ barcodeTypes: ['ean13', 'ean8', 'upc_a', 'upc_e'] }}
         onBarcodeScanned={scan.status === 'scanning' ? scanned : undefined}
       />
-      <View style={styles.content}>
-        {scan.status === 'scanning' ? <Text style={styles.muted}>Point the camera at a barcode.</Text> : null}
-        {scan.status === 'looking' ? <ActivityIndicator color={colors.accent} /> : null}
-        {scan.status === 'not-found' ? <Text style={styles.muted}>This barcode isn&apos;t in Open Food Facts.</Text> : null}
-        {scan.status === 'error' ? <InlineError>{scan.message}</InlineError> : null}
-        {/* Offline or not answering, the user can still log it by hand under the scanned barcode. */}
-        {scan.status === 'not-found' || scan.status === 'error' ? (
-          <>
-            <Button
-              label="Create a food"
-              icon="add"
-              variant="primary"
-              onPress={() => router.replace({ pathname: '/food-form', params: { date, meal, barcode: scan.barcode } })}
-            />
-            <Button label="Scan again" icon="barcode-outline" onPress={() => setScan({ status: 'scanning' })} />
-          </>
-        ) : null}
+      <View pointerEvents="none" style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+        {/* One view whose huge border darkens everything but the box. Darkened, not blurred:
+            Android draws the camera on its own surface, which a blur view can't read. */}
+        <View
+          style={{
+            position: 'absolute',
+            width: BOX.width + 2 * SHADE,
+            height: BOX.height + 2 * SHADE,
+            borderWidth: SHADE,
+            borderRadius: SHADE + BOX.radius,
+            borderColor: 'rgba(0, 0, 0, 0.8)',
+          }}
+        />
+        <View style={{ width: BOX.width, height: BOX.height, borderRadius: BOX.radius, borderWidth: 3, borderColor: '#fff', justifyContent: 'center' }}>
+          {scan.status === 'looking' ? <ActivityIndicator size="large" color="#fff" /> : null}
+        </View>
+        <Text accessibilityLiveRegion="polite" style={[styles.bodyStrong, { position: 'absolute', top: '50%', marginTop: BOX.height / 2 + 20, color: '#fff' }]}>
+          {scan.status === 'scanning' ? 'Fit the barcode inside the box' : scan.status === 'looking' ? 'Looking it up…' : ''}
+        </Text>
       </View>
+      {/* Offline or not answering, the user can still log it by hand under the scanned barcode. */}
+      {failed ? (
+        <View style={[styles.card, { position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }]}>
+          {scan.status === 'error' ? <InlineError>{scan.message}</InlineError> : <Text style={styles.muted}>This barcode isn&apos;t in Open Food Facts.</Text>}
+          <Button
+            label="Create a food"
+            icon="add"
+            variant="primary"
+            onPress={() => router.replace({ pathname: '/food-form', params: { date, meal, barcode: scan.barcode } })}
+          />
+          <Button label="Scan again" icon="barcode-outline" onPress={() => setScan({ status: 'scanning' })} />
+        </View>
+      ) : null}
     </View>
   );
 }

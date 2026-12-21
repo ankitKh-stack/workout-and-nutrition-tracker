@@ -25,6 +25,16 @@ export function entryNumbers(perServing: Numbers, amount: number, unit: AmountUn
   };
 }
 
+/** What the food sheet's number counts: 100 g portions, Servings, or plain grams. */
+export type AmountBasis = '100g' | 'serving' | 'custom';
+
+/** The amount an Entry stores for a count of the chosen basis. */
+export function basisAmount(basis: AmountBasis, count: number): { amount: number; unit: AmountUnit } {
+  if (basis === 'serving') return { amount: count, unit: 'serving' };
+  // Rounded to the 2 decimals an amount can have, so 1.1 × 100 g is 110 g.
+  return { amount: basis === '100g' ? Math.round(count * 10000) / 100 : count, unit: 'gram' };
+}
+
 export function sumNumbers(list: Numbers[]): Numbers {
   return list.reduce(
     (t, n) => ({ kcal: t.kcal + n.kcal, protein: t.protein + n.protein, carbs: t.carbs + n.carbs, fat: t.fat + n.fat }),

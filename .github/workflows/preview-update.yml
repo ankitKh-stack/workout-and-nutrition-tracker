@@ -69,7 +69,7 @@ jobs:
             echo ""
             echo "- **Channel:** \`preview\`"
             echo "- **Android fingerprint:** \`${{ steps.fingerprint.outputs.hash }}\`"
-            echo "- **Action on phone:** Open the app (downloads in the background and applies on next restart), or tap **More → Check for updates → Restart to apply**."
+            echo "- **Action on phone:** Open the app (downloads in the background and applies on next restart), or tap **More → App updates → Check for updates → Restart to apply**."
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Queue new preview Android APK build

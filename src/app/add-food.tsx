@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
-import { Button, Chevron, EmptyText, Field, InlineError, ListRow } from '@/components/ui';
+import { Button, CardList, CardRow, Chevron, EmptyText, Field, InlineError } from '@/components/ui';
 import { listFoods } from '@/data/repository';
 import type { DraftFood } from '@/domain/openFoodFacts';
 import { draftRoute } from '@/lib/draftRoute';
@@ -18,8 +18,8 @@ type OnlineSearch =
   | { query: string; status: 'error'; message: string };
 
 // Add food (SPEC.md 3.9): searches My foods as you type, offline. Picking a
-// Food opens the amount step; Create a food opens the food form. Open Food Facts
-// is searched only when its row is tapped (ADR 0001). The barcode button opens the scanner.
+// Food opens its details sheet; Create opens the food form. Open Food Facts is searched only
+// when asked, by its row or the keyboard's search key (ADR 0001). Scan opens the scanner.
 export default function AddFoodScreen() {
   const db = useSQLiteContext();
   const { styles, colors } = useTheme();
@@ -46,70 +46,81 @@ export default function AddFoodScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
-        <Field
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search My foods"
-          autoFocus
-          accessibilityLabel="Search My foods"
-          style={{ flex: 1 }}
-        />
+      <Field
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search foods"
+        autoFocus
+        returnKeyType="search"
+        onSubmitEditing={() => term && searchOnline()}
+        accessibilityLabel="Search foods"
+      />
+      <View style={styles.buttonRow}>
         <Button
-          label=""
+          label="Scan"
           icon="barcode-outline"
           accessibilityLabel="Scan a barcode"
+          style={{ flex: 1 }}
           onPress={() => router.push({ pathname: '/scan-food', params: { date, meal } })}
         />
+        <Button
+          label="Create"
+          icon="add"
+          accessibilityLabel="Create a food"
+          style={{ flex: 1 }}
+          onPress={() => router.push({ pathname: '/food-form', params: { date, meal, name: term } })}
+        />
       </View>
-      <View style={{ gap: 8 }}>
-        {foods?.map((f) => (
-          <ListRow
-            key={f.id}
-            title={f.name}
-            subtitle={`${whole(f.kcal)} kcal per Serving${f.servingGrams ? ` (${whole(f.servingGrams)} g)` : ''}`}
-            onPress={() => router.push({ pathname: '/food-amount', params: { date, meal, foodId: f.id } })}
-            right={<Chevron />}
-          />
-        ))}
-        {foods?.length === 0 ? <EmptyText>{term ? 'No food in My foods matches.' : 'My foods is empty.'}</EmptyText> : null}
-      </View>
+      <Text style={styles.sectionTitle}>My foods</Text>
+      {foods?.length ? (
+        <CardList>
+          {foods.map((f) => (
+            <CardRow
+              key={f.id}
+              title={f.name}
+              subtitle={`${whole(f.kcal)} kcal per Serving${f.servingGrams ? ` (${whole(f.servingGrams)} g)` : ''}`}
+              onPress={() => router.push({ pathname: '/food-amount', params: { date, meal, foodId: f.id } })}
+              right={<Chevron />}
+            />
+          ))}
+        </CardList>
+      ) : null}
+      {foods?.length === 0 ? <EmptyText>{term ? 'No food in My foods matches.' : 'My foods is empty.'}</EmptyText> : null}
       {term ? (
-        <View style={{ gap: 8 }}>
-          <ListRow
-            title={`Search Open Food Facts for '${term}'`}
-            onPress={searchOnline}
-            disabled={online?.status === 'loading'}
-            right={online?.status === 'loading' ? <ActivityIndicator color={colors.accent} /> : <Chevron />}
-          />
+        <>
+          <Text style={styles.sectionTitle}>Open Food Facts</Text>
           {shown?.status === 'error' ? <InlineError>{shown.message}</InlineError> : null}
           {shown?.status === 'done' && shown.results.length === 0 ? <EmptyText>Open Food Facts has no match.</EmptyText> : null}
-          {shown?.status === 'done'
-            ? shown.results.map((d, i) => (
-                <ListRow
-                  key={`${d.barcode ?? ''}-${i}`}
-                  title={d.name || 'Unnamed food'}
-                  subtitle={[
-                    d.brand,
-                    d.missing.length ? 'Some numbers missing' : `${whole(d.kcal!)} kcal per Serving (${whole(d.servingGrams!)} g)`,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  onPress={() => pick(d)}
-                  right={<Chevron />}
-                />
-              ))
-            : null}
           {shown?.status === 'done' && shown.results.length ? (
-            <Text style={styles.muted}>Data from Open Food Facts (ODbL).</Text>
+            <>
+              <CardList>
+                {shown.results.map((d, i) => (
+                  <CardRow
+                    key={`${d.barcode ?? ''}-${i}`}
+                    title={d.name || 'Unnamed food'}
+                    subtitle={[d.brand, d.kcal === null || d.missing.length ? 'Some numbers missing' : `${whole((d.kcal / d.servingGrams!) * 100)} kcal per 100 g`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    onPress={() => pick(d)}
+                    right={<Chevron />}
+                  />
+                ))}
+              </CardList>
+              <Text style={styles.muted}>Data from Open Food Facts (ODbL).</Text>
+            </>
           ) : null}
-        </View>
+          {shown?.status !== 'done' ? (
+            <CardList>
+              <CardRow
+                title={`Look up '${term}' online`}
+                onPress={searchOnline}
+                disabled={online?.status === 'loading'}
+                right={online?.status === 'loading' ? <ActivityIndicator color={colors.accent} /> : <Chevron />}
+              />
+            </CardList>
+          ) : null}
+        </>
       ) : null}
-      <Button
-        label="Create a food"
-        icon="add"
-        onPress={() => router.push({ pathname: '/food-form', params: { date, meal, name: term } })}
-      />
     </ScrollView>
   );
 }

@@ -1,7 +1,7 @@
 // Plain building blocks for the list-based screens. Colours and type come
 // from the active theme (see src/theme).
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ComponentProps, ReactNode } from 'react';
+import { Children, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -117,6 +117,62 @@ export function ListRow({ title, subtitle, status, statusColor, onPress, right, 
   );
 }
 
+/** One card holding a list of rows, with a hairline between them. */
+export function CardList({ children }: { children: ReactNode }) {
+  const { styles, colors } = useTheme();
+  return (
+    <View style={[styles.card, { paddingVertical: 2, gap: 0 }]}>
+      {Children.toArray(children).map((child, i) => (
+        <View key={i} style={i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }}>
+          {child}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** A row inside a CardList: a title, an optional second line, and a value or control on the right. */
+export function CardRow({
+  title,
+  subtitle,
+  right,
+  onPress,
+  disabled,
+}: {
+  title: string;
+  subtitle?: string;
+  right?: ReactNode;
+  onPress?: () => void;
+  disabled?: boolean;
+}) {
+  const { styles } = useTheme();
+  const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 } as const;
+  const content = (
+    <>
+      <View style={styles.rowText}>
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? <Text style={[styles.rowSubtitle, styles.number]}>{subtitle}</Text> : null}
+      </View>
+      {right}
+    </>
+  );
+  // A plain view, not a disabled button, which would mark the control inside it as disabled too.
+  if (!onPress) return <View style={layout}>{content}</View>;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [layout, pressed && styles.pressed, disabled && styles.buttonDisabled]}
+    >
+      {content}
+    </Pressable>
+  );
+}
+
 /** A trailing chevron for rows that open another screen. */
 export function Chevron() {
   const { colors } = useTheme();
@@ -167,15 +223,18 @@ export function Segmented<T extends string>({
   value,
   onChange,
   accessibilityLabel,
+  stretch,
 }: {
   options: { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
   accessibilityLabel?: string;
+  /** Fill the width, options sharing it evenly. */
+  stretch?: boolean;
 }) {
   const { styles } = useTheme();
   return (
-    <View style={styles.segmented} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel}>
+    <View style={[styles.segmented, stretch && { alignSelf: 'stretch' }]} accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel}>
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -184,7 +243,7 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(o.value)}
-            style={[styles.segment, selected && styles.segmentSelected]}
+            style={[styles.segment, stretch && { flexGrow: 1, alignItems: 'center', paddingHorizontal: 8 }, selected && styles.segmentSelected]}
           >
             <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{o.label}</Text>
           </Pressable>

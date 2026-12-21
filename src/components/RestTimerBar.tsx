@@ -83,11 +83,12 @@ export function RestTimerBar({ dayId }: { dayId: string }) {
 }
 
 /**
- * How far to raise the bar so the on-screen keyboard doesn't cover it. Android
+ * How far to raise a view at the bottom of the screen (this bar, the food sheet)
+ * so the on-screen keyboard doesn't cover it. Android
  * apps draw edge to edge, so the keyboard covers the bottom of the screen, and
  * the prompt often appears while the keyboard is still open.
  */
-function useKeyboardLift() {
+export function useKeyboardLift() {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const keyboardTop = useRef<number | null>(null);
   const offsetRef = useRef(0);

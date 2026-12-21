@@ -73,7 +73,7 @@ function ThemedApp() {
         <Stack.Screen name="add-food" options={{ presentation: 'modal', title: 'Add food' }} />
         <Stack.Screen name="scan-food" options={{ presentation: 'modal', title: 'Scan a barcode' }} />
         <Stack.Screen name="food-form" options={{ presentation: 'modal', title: 'Create a food' }} />
-        <Stack.Screen name="food-amount" options={{ presentation: 'modal', title: 'Amount' }} />
+        <Stack.Screen name="food-amount" options={{ presentation: 'transparentModal', animation: 'fade', headerShown: false, title: 'Food details' }} />
       </Stack>
     </ThemeProvider>
   );

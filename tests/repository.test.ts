@@ -265,7 +265,7 @@ test('deleting a day removes everything that belonged to it', async () => {
   const { dayId, workoutId } = await specWorkout(db);
   await finishWorkout(db, workoutId);
   await deleteDay(db, dayId);
-  assert.deepEqual(await getDataSummary(db), { days: 0, exercises: 0, workouts: 0, sets: 0, lastBackup: null });
+  assert.deepEqual(await getDataSummary(db), { days: 0, exercises: 0, workouts: 0, sets: 0, foods: 0, lastBackup: null });
   // No orphaned rows left in any table.
   for (const table of ['exercise', 'variation', 'workout', 'workout_set', 'intensifier']) {
     assert.deepEqual(await db.getFirstAsync(`SELECT COUNT(*) AS n FROM ${table}`), { n: 0 }, table);

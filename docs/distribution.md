@@ -13,7 +13,7 @@ npm run ship
 
 | Change type | Examples | What happens when `release` is updated | What you do on your phone |
 | --- | --- | --- | --- |
-| **JS / TS / UI / SQLite migrations** | Screens, styling, domain logic, `src/data/schema.ts` migrations | GitHub Actions runs `typecheck`, `lint`, `test` and publishes an EAS Update to `preview`. No APK build runs. | Nothing — downloads in the background and applies on next cold restart, or tap **More → Check for updates → Restart to apply**. |
+| **JS / TS / UI / SQLite migrations** | Screens, styling, domain logic, `src/data/schema.ts` migrations | GitHub Actions runs `typecheck`, `lint`, `test` and publishes an EAS Update to `preview`. No APK build runs. | Nothing — downloads in the background and applies on next cold restart, or tap **More → App updates → Check for updates → Restart to apply**. |
 | **Native change** (fingerprint changes) | New native package, Expo SDK upgrade, `app.json` plugins/permissions/icons | GitHub Actions runs checks, detects no `preview` APK exists for the new fingerprint, and triggers `eas build --platform android --profile preview`. | Open the EAS build link from the GitHub Actions run summary (or EAS dashboard) and tap **Install** over the existing app. |
 
 ## Preserving your on-device data
@@ -25,7 +25,7 @@ All workouts, sets, and nutrition logs live in local SQLite on the phone.
 
 ## One-time setup (human steps)
 
-The repo configuration (`expo-updates`, `app.json`, `eas.json`, `.github/workflows/preview-update.yml`, and the **More → Preview updates** card) is already wired up. To activate automated updates:
+The repo configuration (`expo-updates`, `app.json`, `eas.json`, `.github/workflows/preview-update.yml`, and the **More → App updates** screen) is already wired up. To activate automated updates:
 
 1. **Add `EXPO_TOKEN` to GitHub Actions secrets:**
    - Create an Expo access token in the Expo dashboard (`Account Settings → Access Tokens`).

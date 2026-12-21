@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { entryNumbers, sumNumbers, targetProgress } from '../src/domain/nutrition.ts';
+import { basisAmount, entryNumbers, sumNumbers, targetProgress } from '../src/domain/nutrition.ts';
 
 const yogurt = { kcal: 150, protein: 10, carbs: 12, fat: 5 };
 
@@ -12,6 +12,12 @@ test('an Entry in Servings multiplies the per-Serving numbers', () => {
 test('an Entry in grams is divided by the Serving weight first', () => {
   // 150 g of a 200 g Serving is three quarters of a Serving.
   assert.deepEqual(entryNumbers(yogurt, 150, 'gram', 200), { kcal: 112.5, protein: 7.5, carbs: 9, fat: 3.75 });
+});
+
+test('the food sheet turns 100 g portions, Servings and grams into an Entry amount', () => {
+  assert.deepEqual(basisAmount('100g', 1.1), { amount: 110, unit: 'gram' });
+  assert.deepEqual(basisAmount('serving', 1.5), { amount: 1.5, unit: 'serving' });
+  assert.deepEqual(basisAmount('custom', 65), { amount: 65, unit: 'gram' });
 });
 
 test('totals add up every Entry, and nothing is zero', () => {

@@ -1200,7 +1200,7 @@ async function completedWorkouts(db: SQLiteDatabase, dayId: string | null): Prom
 // ---------------------------------------------------------------------------
 // Settings
 
-export type DataSummary = { days: number; exercises: number; workouts: number; sets: number; lastBackup: string | null };
+export type DataSummary = { days: number; exercises: number; workouts: number; sets: number; foods: number; lastBackup: string | null };
 
 /** What is stored on the phone, for the More screen. */
 export async function getDataSummary(db: SQLiteDatabase): Promise<DataSummary> {
@@ -1211,9 +1211,10 @@ export async function getDataSummary(db: SQLiteDatabase): Promise<DataSummary> {
        (SELECT COUNT(*) FROM exercise) AS exercises,
        (SELECT COUNT(*) FROM workout WHERE status = 'completed') AS workouts,
        (SELECT COUNT(*) FROM workout_set s JOIN workout w ON w.id = s.workout_id WHERE w.status = 'completed' AND ${LOGGED}) AS sets,
+       (SELECT COUNT(*) FROM food) AS foods,
        (SELECT value FROM settings WHERE key = 'lastBackup') AS lastBackup`,
   );
-  return row ?? { days: 0, exercises: 0, workouts: 0, sets: 0, lastBackup: null };
+  return row ?? { days: 0, exercises: 0, workouts: 0, sets: 0, foods: 0, lastBackup: null };
 }
 
 type ExportCell = string | number | null;
