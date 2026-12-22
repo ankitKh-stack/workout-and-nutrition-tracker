@@ -1,13 +1,15 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 
-import { Button, CardList, CardRow, Chevron, EmptyText, Field, InlineError } from '@/components/ui';
+import { Button, CardList, CardRow, Chevron, InlineError, SearchField } from '@/components/ui';
 import { listFoods } from '@/data/repository';
+import { MEALS } from '@/domain/nutrition';
 import type { DraftFood } from '@/domain/openFoodFacts';
 import { draftRoute } from '@/lib/draftRoute';
-import { whole } from '@/lib/format';
+import { perServing, whole } from '@/lib/format';
 import { NOT_ANSWERING, OpenFoodFactsError, searchOpenFoodFacts } from '@/lib/openFoodFacts';
 import { useFocusData } from '@/lib/useFocusData';
 import { useTheme } from '@/theme/settings';
@@ -28,10 +30,11 @@ export default function AddFoodScreen() {
   const { data: foods } = useFocusData(() => listFoods(db, query), [db, query]);
   const [online, setOnline] = useState<OnlineSearch | null>(null);
   const term = query.trim();
+  const loading = online?.status === 'loading';
   const shown = online?.query === term ? online : null; // results belong to the text they were searched for
 
   async function searchOnline() {
-    if (online?.status === 'loading') return;
+    if (loading) return;
     setOnline({ query: term, status: 'loading' });
     try {
       setOnline({ query: term, status: 'done', results: await searchOpenFoodFacts(term) });
@@ -44,15 +47,38 @@ export default function AddFoodScreen() {
     router.push(await draftRoute(db, d, date, meal));
   }
 
+  const note = (text: string) => (
+    <View style={styles.card}>
+      <Text style={styles.muted}>{text}</Text>
+    </View>
+  );
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Field
-        onPage
+      <Stack.Screen
+        options={{
+          title: `Add to ${MEALS.find((m) => m.meal === meal)?.label ?? 'meal'}`,
+          headerTitleAlign: 'left',
+          // The × replaces the back arrow, which the web draws as headerLeft.
+          headerBackVisible: false,
+          headerLeft: () => null,
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              onPress={() => router.back()}
+              style={({ pressed }) => [{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && styles.pressed]}
+            >
+              <Ionicons name="close" size={20} color={colors.text} />
+            </Pressable>
+          ),
+        }}
+      />
+      <SearchField
         value={query}
         onChangeText={setQuery}
         placeholder="Search foods"
         autoFocus
-        returnKeyType="search"
         onSubmitEditing={() => term && searchOnline()}
         accessibilityLabel="Search foods"
       />
@@ -79,19 +105,18 @@ export default function AddFoodScreen() {
             <CardRow
               key={f.id}
               title={f.name}
-              subtitle={`${whole(f.kcal)} kcal per Serving${f.servingGrams ? ` (${whole(f.servingGrams)} g)` : ''}`}
+              subtitle={perServing(f)}
               onPress={() => router.push({ pathname: '/food-amount', params: { date, meal, foodId: f.id } })}
               right={<Chevron />}
             />
           ))}
         </CardList>
       ) : null}
-      {foods?.length === 0 ? <EmptyText>{term ? 'No food in My foods matches.' : 'My foods is empty.'}</EmptyText> : null}
+      {foods?.length === 0 ? note(term ? 'No food in My foods matches.' : 'My foods is empty.') : null}
       {term ? (
         <>
           <Text style={styles.sectionTitle}>Open Food Facts</Text>
-          {shown?.status === 'error' ? <InlineError>{shown.message}</InlineError> : null}
-          {shown?.status === 'done' && shown.results.length === 0 ? <EmptyText>Open Food Facts has no match.</EmptyText> : null}
+          {shown?.status === 'done' && shown.results.length === 0 ? note('Open Food Facts has no match.') : null}
           {shown?.status === 'done' && shown.results.length ? (
             <>
               <CardList>
@@ -107,16 +132,20 @@ export default function AddFoodScreen() {
                   />
                 ))}
               </CardList>
-              <Text style={styles.muted}>Data from Open Food Facts (ODbL).</Text>
+              <Text style={[styles.rowSubtitle, { textAlign: 'center' }]}>Data from Open Food Facts (ODbL).</Text>
             </>
           ) : null}
           {shown?.status !== 'done' ? (
             <CardList>
+              {shown?.status === 'error' ? (
+                <View accessibilityLiveRegion="polite" style={{ paddingVertical: 14 }}>
+                  <InlineError>{shown.message}</InlineError>
+                </View>
+              ) : null}
               <CardRow
-                title={`Look up '${term}' online`}
-                onPress={searchOnline}
-                disabled={online?.status === 'loading'}
-                right={online?.status === 'loading' ? <ActivityIndicator color={colors.accent} /> : <Chevron />}
+                title={loading ? `Looking up '${online.query}'…` : `Look up '${term}' online`}
+                onPress={loading ? undefined : searchOnline}
+                right={loading ? <ActivityIndicator color={colors.action} /> : <Chevron />}
               />
             </CardList>
           ) : null}

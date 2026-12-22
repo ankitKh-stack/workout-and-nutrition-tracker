@@ -19,7 +19,8 @@ export function makeStyles(c: Palette) {
 
     pageTitle: { fontFamily: fonts.semibold, fontSize: 29, lineHeight: 38, letterSpacing: -0.8, color: c.text },
     pageSubtitle: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },
-    sectionTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8 },
+    /** A heading straight on the page, above a panel. */
+    sectionTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8, marginHorizontal: 4 },
     title: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, color: c.text },
     /** The big line of a panel or a screen: a Day in progress, its volume, the variation being logged. */
     panelTitle: { fontFamily: fonts.semibold, fontSize: 25, lineHeight: 32, letterSpacing: -0.6, color: c.text },
@@ -93,7 +94,7 @@ export function makeStyles(c: Palette) {
     errorText: { fontFamily: fonts.regular, fontSize: 15, color: c.text, textAlign: 'center' },
     empty: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted, paddingVertical: 8 },
     inlineError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.negative },
-    buttonRow: { flexDirection: 'row', gap: 8 },
+    buttonRow: { flexDirection: 'row', gap: 10 },
 
     segmented: { flexDirection: 'row', backgroundColor: c.raised, borderRadius: 999, padding: 4, alignSelf: 'flex-start' },
     segment: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 999 },

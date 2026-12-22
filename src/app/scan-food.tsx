@@ -10,7 +10,7 @@ import { Button, InlineError } from '@/components/ui';
 import { findFoodByBarcode } from '@/data/repository';
 import { draftRoute } from '@/lib/draftRoute';
 import { lookupBarcode, NOT_ANSWERING, OpenFoodFactsError } from '@/lib/openFoodFacts';
-import { fonts } from '@/theme/palette';
+import { cameraColors, fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
 type Scan =
@@ -20,7 +20,7 @@ type Scan =
   | { status: 'error'; barcode: string; message: string };
 
 /** The box to aim at, and how far the shade around it reaches (past the edge of any phone or tablet). */
-const BOX = { width: 300, height: 170, radius: 20 };
+const BOX = { width: 300, height: 170, radius: 30 };
 const SHADE = 1500;
 
 // Scan a barcode (issue #17): My foods first, offline, then Open Food Facts (ADR 0001).
@@ -56,13 +56,15 @@ export default function ScanFoodScreen() {
   if (!permission.granted) {
     return (
       <View style={[styles.screen, styles.content]}>
-        <Text style={styles.muted}>
-          {permission.canAskAgain
-            ? 'Scanning needs the camera.'
-            : "Camera access is off, so scanning can't work. Search still does, or allow the camera in your phone's settings."}
-        </Text>
-        {permission.canAskAgain ? <Button label="Allow camera" icon="camera-outline" onPress={requestPermission} /> : null}
-        <Button label="Back to search" onPress={() => router.back()} />
+        <View style={styles.card}>
+          <Text style={styles.body}>
+            {permission.canAskAgain
+              ? 'Scanning needs the camera.'
+              : "Camera access is off, so scanning can't work. Search still does, or allow the camera in your phone's settings."}
+          </Text>
+          {permission.canAskAgain ? <Button label="Allow camera" icon="camera-outline" variant="primary" onPress={requestPermission} /> : null}
+          <Button label="Back to search" onPress={() => router.back()} />
+        </View>
       </View>
     );
   }
@@ -70,8 +72,8 @@ export default function ScanFoodScreen() {
   const failed = scan.status === 'not-found' || scan.status === 'error';
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#000' }}>
-      <Stack.Screen options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, headerTintColor: '#fff', headerTitleStyle: { color: '#fff', fontFamily: fonts.semibold, fontSize: 17 } }} />
+    <View style={{ flex: 1, backgroundColor: cameraColors.ground }}>
+      <Stack.Screen options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' }, headerTintColor: cameraColors.text, headerTitleStyle: { color: cameraColors.text, fontFamily: fonts.semibold, fontSize: 17 } }} />
       <StatusBar style="light" />
       <CameraView
         style={{ flex: 1 }}
@@ -89,20 +91,20 @@ export default function ScanFoodScreen() {
             height: BOX.height + 2 * SHADE,
             borderWidth: SHADE,
             borderRadius: SHADE + BOX.radius,
-            borderColor: 'rgba(0, 0, 0, 0.8)',
+            borderColor: cameraColors.shade,
           }}
         />
-        <View style={{ width: BOX.width, height: BOX.height, borderRadius: BOX.radius, borderWidth: 3, borderColor: '#fff', justifyContent: 'center' }}>
-          {scan.status === 'looking' ? <ActivityIndicator size="large" color="#fff" /> : null}
+        <View style={{ width: BOX.width, height: BOX.height, borderRadius: BOX.radius, borderWidth: 3, borderColor: cameraColors.text, justifyContent: 'center' }}>
+          {scan.status === 'looking' ? <ActivityIndicator size="large" color={cameraColors.text} /> : null}
         </View>
-        <Text accessibilityLiveRegion="polite" style={[styles.bodyStrong, { position: 'absolute', top: '50%', marginTop: BOX.height / 2 + 20, color: '#fff' }]}>
+        <Text accessibilityLiveRegion="polite" style={[styles.rowTitle, { position: 'absolute', left: 24, right: 24, textAlign: 'center', top: '50%', marginTop: BOX.height / 2 + 20, color: cameraColors.text }]}>
           {scan.status === 'scanning' ? 'Fit the barcode inside the box' : scan.status === 'looking' ? 'Looking it up…' : ''}
         </Text>
       </View>
       {/* Offline or not answering, the user can still log it by hand under the scanned barcode. */}
       {failed ? (
         <View style={[styles.card, { position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 16 }]}>
-          {scan.status === 'error' ? <InlineError>{scan.message}</InlineError> : <Text style={styles.muted}>This barcode isn&apos;t in Open Food Facts.</Text>}
+          {scan.status === 'error' ? <InlineError>{scan.message}</InlineError> : <Text style={styles.body}>This barcode isn&apos;t in Open Food Facts.</Text>}
           <Button
             label="Create a food"
             icon="add"

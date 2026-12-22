@@ -103,6 +103,10 @@ export function formatChange(r: ChangeResult): string {
 /** A calendar shade in words, for screen readers and the key. */
 export const levelName = (l: ShadeLevel) => (l === 'zero' ? 'Zero volume' : l === 'none' ? 'No workout' : `Level ${l}`);
 
+/** A Food's calories: "152 kcal per serving (40 g)". */
+export const perServing = (f: { kcal: number; servingGrams: number | null }) =>
+  `${whole(f.kcal)} kcal per serving${f.servingGrams ? ` (${whole(f.servingGrams)} g)` : ''}`;
+
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export type ParseResult = { ok: true; value: number | null } | { ok: false; message: string };

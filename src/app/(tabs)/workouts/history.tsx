@@ -77,7 +77,7 @@ export default function HistoryScreen() {
       {data.workouts.map((wk) => (
         <View key={wk.workoutId} style={styles.card}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', marginBottom: 2 }}>
-            <Text style={[styles.sectionTitle, { flex: 1, marginTop: 0 }]}>{formatDateLong(wk.date)}</Text>
+            <Text style={[styles.rowTitle, { flex: 1 }]}>{formatDateLong(wk.date)}</Text>
             <Text style={[styles.bodyStrong, styles.number]}>
               {formatWeight(wk.volume, unit)}
               <Text style={styles.small}> {unit} volume</Text>

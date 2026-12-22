@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
-import { Keyboard, Pressable, Text, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useKeyboardLift } from '@/components/RestTimerBar';
@@ -22,6 +22,8 @@ export default function FoodAmountScreen() {
   const { styles, colors } = useTheme();
   const insets = useSafeAreaInsets();
   const lift = useKeyboardLift();
+  const { fontScale } = useWindowDimensions();
+  const largeText = fontScale > 1.15;
   const { date, meal, foodId, entryId, draft } = useLocalSearchParams<{ date: string; meal: Meal; foodId?: string; entryId?: string; draft?: string }>();
   const [food, setFood] = useState<((Food | Entry) & { brand?: string }) | null>(null);
   const [basis, setBasis] = useState<AmountBasis>('serving');
@@ -64,9 +66,8 @@ export default function FoodAmountScreen() {
 
   function describe() {
     if (count === null) return 'kcal';
-    if (basis !== 'serving') return `kcal per ${formatNumber(grams!)} g`;
-    const weight = grams ? ` (${formatNumber(grams)} g)` : '';
-    return count === 1 ? `kcal per serving${weight}` : `kcal for ${formatNumber(count)} servings${weight}`;
+    if (grams) return `kcal in ${formatNumber(grams)} g`;
+    return count === 1 ? 'kcal in 1 serving' : `kcal in ${formatNumber(count)} servings`;
   }
 
   function changeBasis(next: AmountBasis) {
@@ -115,10 +116,10 @@ export default function FoodAmountScreen() {
     }
   }
 
-  const round = { width: 44, paddingHorizontal: 0 };
+  const round = { width: 48, minHeight: 48, paddingHorizontal: 0 };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top }}>
       <Pressable
         accessibilityLabel="Close"
         accessibilityRole="button"
@@ -133,95 +134,102 @@ export default function FoodAmountScreen() {
           backgroundColor: colors.surface,
           borderTopLeftRadius: 34,
           borderTopRightRadius: 34,
-          paddingHorizontal: 20,
-          paddingTop: 24,
-          paddingBottom: insets.bottom + 16,
-          gap: 14,
+          overflow: 'hidden',
+          flexShrink: 1,
           transform: [{ translateY: -lift.offset }],
         }}
       >
-        <View style={{ flexDirection: 'row', gap: 12 }}>
-          <View style={{ flex: 1 }}>
-            <Text role="heading" aria-level={1} numberOfLines={2} style={[styles.title, { fontSize: 24, lineHeight: 30 }]}>
-              {food?.name ?? ' '}
-            </Text>
-            {food?.brand ? <Text style={styles.muted}>{food.brand}</Text> : null}
-          </View>
-          <Button label="" icon="close" accessibilityLabel="Close" onPress={() => router.back()} style={[round, { alignSelf: 'flex-start' }]} />
-        </View>
-        {servingGrams ? (
-          <Segmented
-            accessibilityLabel="Amount in"
-            value={basis}
-            onChange={changeBasis}
-            stretch
-            options={[
-              // A 100 g Serving is the same thing, so it is offered once.
-              ...(servingGrams === 100 ? [] : [{ value: '100g' as const, label: '100 g' }]),
-              { value: 'serving' as const, label: servingGrams === 100 ? '100 g' : `Serving (${formatNumber(servingGrams)} g)` },
-              { value: 'custom' as const, label: 'Custom' },
-            ]}
-          />
-        ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[styles.number, { fontFamily: fonts.semibold, fontSize: 48, lineHeight: 56, letterSpacing: -1, color: colors.text }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-            >
-              {numbers ? whole(numbers.kcal) : '—'}
-            </Text>
-            <Text style={[styles.muted, styles.number]}>{describe()}</Text>
-          </View>
-          {basis === 'custom' ? null : (
-            <Button label="" icon="remove" accessibilityLabel="Less" disabled={count === null || count <= 1} onPress={() => step(-1)} style={round} />
-          )}
-          <Field
-            // Remounted per basis so Custom opens ready to type.
-            key={basis}
-            value={text}
-            onChangeText={(t) => {
-              setText(t);
-              setError(null);
-            }}
-            keyboardType="decimal-pad"
-            autoFocus={basis === 'custom' && !entryId}
-            selectTextOnFocus
-            returnKeyType="done"
-            onSubmitEditing={add}
-            invalid={!!error}
-            accessibilityLabel={basis === 'custom' ? 'Grams' : basis === '100g' ? '100 g portions' : 'Servings'}
-            style={{ width: basis === 'custom' ? 96 : 60, textAlign: 'center', paddingHorizontal: 4 }}
-          />
-          {basis === 'custom' ? (
-            <Text style={[styles.body, { lineHeight: 44 }]}>g</Text>
-          ) : (
-            <Button label="" icon="add" accessibilityLabel="More" onPress={() => step(1)} style={round} />
-          )}
-        </View>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          {(
-            [
-              ['Protein', 'protein'],
-              ['Carbs', 'carbs'],
-              ['Fat', 'fat'],
-            ] as const
-          ).map(([label, key]) => (
-            <View key={key} accessible style={{ flex: 1, alignItems: 'center', backgroundColor: colors.raised, borderRadius: 14, padding: 12, gap: 2 }}>
-              <Text style={[styles.title, styles.number]}>{numbers ? `${whole(numbers[key])} g` : '—'}</Text>
-              <Text style={styles.small}>{label}</Text>
+        {/* Scrolls only when large text makes the sheet taller than the screen. */}
+        <ScrollView
+          alwaysBounceVertical={false}
+          keyboardShouldPersistTaps="handled"
+          style={{ flexGrow: 0 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: insets.bottom + 20, gap: 18 }}
+        >
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            <View style={{ flex: 1 }}>
+              <Text role="heading" aria-level={1} numberOfLines={2} style={styles.panelTitle}>
+                {food?.name ?? ' '}
+              </Text>
+              {food?.brand ? <Text style={styles.muted}>{food.brand}</Text> : null}
             </View>
-          ))}
-        </View>
-        {error ? <InlineError>{error}</InlineError> : null}
-        <Button
-          label={entryId ? 'Save' : `Add to ${MEALS.find((m) => m.meal === meal)?.label ?? 'meal'}`}
-          variant="primary"
-          onPress={add}
-          disabled={!food || count === null || saving}
-        />
-        {entryId && food ? <Button label="Delete entry" icon="trash-outline" variant="link" onPress={remove} /> : null}
+            <Button label="" icon="close" accessibilityLabel="Close" onPress={() => router.back()} style={[round, { alignSelf: 'flex-start' }]} />
+          </View>
+          {servingGrams ? (
+            <Segmented
+              accessibilityLabel="Amount in"
+              value={basis}
+              onChange={changeBasis}
+              stretch
+              options={[
+                // A 100 g Serving is the same thing, so it is offered once.
+                ...(servingGrams === 100 ? [] : [{ value: '100g' as const, label: '100 g' }]),
+                { value: 'serving' as const, label: servingGrams === 100 ? '100 g' : `Serving (${formatNumber(servingGrams)} g)` },
+                { value: 'custom' as const, label: 'Custom' },
+              ]}
+            />
+          ) : null}
+          <View style={{ flexDirection: 'row', flexWrap: largeText ? 'wrap' : 'nowrap', alignItems: 'flex-end', gap: 10 }}>
+            {/* With large text, the calories take a row of their own. */}
+            <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: largeText ? '100%' : 0 }}>
+              <Text
+                style={[styles.number, { fontFamily: fonts.semibold, fontSize: 52, lineHeight: 57, letterSpacing: -1.5, color: colors.text }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                {numbers ? whole(numbers.kcal) : '—'}
+              </Text>
+              <Text style={[styles.muted, styles.number]}>{describe()}</Text>
+            </View>
+            {basis === 'custom' ? null : (
+              <Button label="" icon="remove" accessibilityLabel="Less" disabled={count === null || count <= 1} onPress={() => step(-1)} style={round} />
+            )}
+            <Field
+              // Remounted per basis so Custom opens ready to type.
+              key={basis}
+              value={text}
+              onChangeText={(t) => {
+                setText(t);
+                setError(null);
+              }}
+              keyboardType="decimal-pad"
+              autoFocus={basis === 'custom' && !entryId}
+              selectTextOnFocus
+              returnKeyType="done"
+              onSubmitEditing={add}
+              invalid={!!error}
+              accessibilityLabel={basis === 'custom' ? 'Grams' : basis === '100g' ? '100 g portions' : 'Servings'}
+              style={{ width: (basis === 'custom' ? 96 : 62) * Math.max(1, fontScale), textAlign: 'center', paddingHorizontal: 4, fontSize: 19 }}
+            />
+            {basis === 'custom' ? (
+              <Text style={[styles.body, { alignSelf: 'center' }]}>g</Text>
+            ) : (
+              <Button label="" icon="add" accessibilityLabel="More" onPress={() => step(1)} style={round} />
+            )}
+          </View>
+          <View style={{ flexDirection: 'row', gap: 9 }}>
+            {(
+              [
+                ['Protein', 'protein'],
+                ['Carbs', 'carbs'],
+                ['Fat', 'fat'],
+              ] as const
+            ).map(([label, key]) => (
+              <View key={key} accessible style={{ flex: 1, alignItems: 'center', backgroundColor: colors.macro, borderRadius: 26, paddingVertical: 12, paddingHorizontal: 4 }}>
+                <Text style={[styles.title, styles.number, { fontFamily: fonts.medium, color: colors.onFood }]}>{numbers ? `${whole(numbers[key])} g` : '—'}</Text>
+                <Text style={[styles.rowSubtitle, { color: colors.onFood }]}>{label}</Text>
+              </View>
+            ))}
+          </View>
+          {error ? <InlineError>{error}</InlineError> : null}
+          <Button
+            label={entryId ? 'Save' : `Add to ${MEALS.find((m) => m.meal === meal)?.label ?? 'meal'}`}
+            variant="primary"
+            onPress={add}
+            disabled={!food || count === null || saving}
+          />
+          {entryId && food ? <Button label="Delete entry" icon="trash-outline" variant="link" onPress={remove} /> : null}
+        </ScrollView>
       </View>
     </View>
   );

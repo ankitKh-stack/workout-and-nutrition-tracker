@@ -131,6 +131,9 @@ export const palettes: Record<ThemeName, Palette> = {
   },
 };
 
+/** Drawn over the camera, which looks the same in both themes. */
+export const cameraColors = { ground: '#0c1826', shade: 'rgba(12, 24, 38, 0.8)', text: '#ffffff' } as const;
+
 /** Text colour that stays readable (4.5:1) on a calendar shade. */
 export function onShade(level: ShadeLevel, theme: ThemeName): string {
   const c = palettes[theme];

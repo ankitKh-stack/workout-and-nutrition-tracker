@@ -59,11 +59,13 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
       ]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        {icon ? <Ionicons name={icon} size={compact ? 16 : 18} color={textColor} /> : null}
+        {icon ? <Ionicons name={icon} size={(compact ? 16 : 18) + (label ? 0 : 2)} color={textColor} /> : null}
         {label ? (
           <Text
             style={[
               styles.buttonText,
+              // Large text wraps inside the button.
+              { flexShrink: 1, textAlign: 'center' },
               variant === 'primary' && styles.buttonTextPrimary,
               variant === 'danger' && styles.buttonTextDanger,
               variant === 'link' && [styles.buttonTextLink, !compact && { fontFamily: fonts.semibold }],
@@ -141,14 +143,14 @@ export function CardRow({
   disabled?: boolean;
 }) {
   const { styles } = useTheme();
-  const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 } as const;
+  const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 } as const;
   const content = (
     <>
       <View style={styles.rowText}>
         <Text style={styles.rowTitle} numberOfLines={1}>
           {title}
         </Text>
-        {subtitle ? <Text style={[styles.rowSubtitle, styles.number]}>{subtitle}</Text> : null}
+        {subtitle ? <Text style={[styles.muted, styles.number]}>{subtitle}</Text> : null}
       </View>
       {right}
     </>
@@ -253,6 +255,17 @@ export function Field(props: TextInputProps & { invalid?: boolean; onPage?: bool
   );
 }
 
+/** A search box straight on the page: a Field with a magnifying glass. */
+export function SearchField({ style, ...props }: TextInputProps) {
+  const { colors } = useTheme();
+  return (
+    <View style={{ justifyContent: 'center' }}>
+      <Field onPage returnKeyType="search" {...props} style={[{ paddingLeft: 46 }, !props.value && { fontFamily: fonts.light }, style]} />
+      <Ionicons name="search" size={18} color={colors.text} style={{ position: 'absolute', left: 20, pointerEvents: 'none' }} />
+    </View>
+  );
+}
+
 export function ErrorView({ message, onRetry }: { message: string; onRetry: () => void }) {
   const { styles } = useTheme();
   return (
@@ -301,9 +314,9 @@ export function Segmented<T extends string>({
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(o.value)}
             hitSlop={{ top: 4, bottom: 4 }}
-            style={[styles.segment, stretch && { flexGrow: 1, alignItems: 'center', paddingHorizontal: 8 }, selected && styles.segmentSelected]}
+            style={[styles.segment, stretch && { flexGrow: 1, flexShrink: 1, minHeight: 40, alignItems: 'center', paddingHorizontal: 8 }, selected && styles.segmentSelected]}
           >
-            <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{o.label}</Text>
+            <Text style={[styles.segmentText, stretch && { textAlign: 'center' }, selected && styles.segmentTextSelected]}>{o.label}</Text>
           </Pressable>
         );
       })}

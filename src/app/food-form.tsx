@@ -95,37 +95,41 @@ export default function FoodFormScreen() {
     setError(null);
   };
 
+  // A number or name Open Food Facts didn't have, still blank: outlined in red and said in words.
+  const isGap = (key: string, value: string) => gaps.includes(key) && !value.trim();
+  const marked = (key: string, label: string, value: string) => (isGap(key, value) ? `${label}, missing` : label);
+
   return (
     <KeyboardAwareScroll style={styles.screen} contentContainerStyle={styles.content}>
       {editing ? <Stack.Screen options={{ title: 'Edit food' }} /> : null}
-      <View style={{ gap: 4 }}>
-        <Text style={styles.label}>Name</Text>
+      {gaps.length ? <Text style={[styles.muted, { marginHorizontal: 4 }]}>Open Food Facts is missing the marked fields. Fill them in to save.</Text> : null}
+      <View style={[styles.card, { gap: 4 }]}>
+        <Text style={styles.label}>{marked('name', 'Name', name)}</Text>
         <Field
-          onPage
           value={name}
           onChangeText={(t) => edit(() => setName(t))}
           placeholder="e.g. Greek yogurt"
           autoFocus={!name && !editing}
           maxLength={80}
-          invalid={gaps.includes('name') && !name.trim()}
-          accessibilityLabel="Name"
+          invalid={isGap('name', name)}
+          accessibilityLabel={marked('name', 'Name', name)}
         />
       </View>
-      {gaps.length ? <Text style={styles.muted}>Open Food Facts is missing the marked fields. Fill them in to save.</Text> : null}
-      <Text style={styles.muted}>Per Serving:</Text>
-      {NUMBERS.map(({ key, label }) => (
-        <View key={key} style={{ gap: 4 }}>
-          <Text style={styles.label}>{label}</Text>
-          <Field
-            onPage
-            value={text[key]}
-            onChangeText={(t) => edit(() => setText((prev) => ({ ...prev, [key]: t })))}
-            keyboardType="decimal-pad"
-            invalid={gaps.includes(key) && !text[key].trim()}
-            accessibilityLabel={label}
-          />
-        </View>
-      ))}
+      <Text style={styles.sectionTitle}>Per serving</Text>
+      <View style={[styles.card, { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }]}>
+        {NUMBERS.map(({ key, label }) => (
+          <View key={key} style={{ flexBasis: '45%', flexGrow: 1, justifyContent: 'flex-end', gap: 4 }}>
+            <Text style={styles.label}>{marked(key, label, text[key])}</Text>
+            <Field
+              value={text[key]}
+              onChangeText={(t) => edit(() => setText((prev) => ({ ...prev, [key]: t })))}
+              keyboardType="decimal-pad"
+              invalid={isGap(key, text[key])}
+              accessibilityLabel={marked(key, label, text[key])}
+            />
+          </View>
+        ))}
+      </View>
       {error ? <InlineError>{error}</InlineError> : null}
       <View style={styles.buttonRow}>
         <Button label="Cancel" onPress={() => router.back()} style={{ flex: 1 }} />

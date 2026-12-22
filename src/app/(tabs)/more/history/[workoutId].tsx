@@ -45,7 +45,7 @@ export default function WorkoutScreen() {
       {workout.exercises.length === 0 ? <EmptyText>No sets were logged in this workout.</EmptyText> : null}
       {workout.exercises.map((e) => (
         <View key={e.variationId} style={styles.card}>
-          <Text style={styles.sectionTitle}>{e.label}</Text>
+          <Text style={styles.rowTitle}>{e.label}</Text>
           <SetLines sets={e.sets} />
         </View>
       ))}
