@@ -38,6 +38,8 @@ export type Palette = {
   warmup: string;
   /** Secondary text on those three. */
   onBlueMuted: string;
+  /** The short line that joins an intensifier's capsule to its set. */
+  join: string;
   /** Calendar: "no workout", then zero volume and levels 1–4, weakest to strongest. */
   shades: Record<ShadeLevel, string>;
   /** Thin outline that marks a zero-volume capsule. */
@@ -58,8 +60,6 @@ export type Palette = {
   faint: string;
   /** Use `action`. */
   accent: string;
-  /** Intensifiers are named in words, not colour-coded. */
-  kinds: { drop: string; partial: string; superset: string };
 };
 
 export const palettes: Record<ThemeName, Palette> = {
@@ -81,6 +81,7 @@ export const palettes: Record<ThemeName, Palette> = {
     inProgress: '#cfe1f6',
     logged: '#b9d4f3',
     warmup: '#d6e5f5',
+    join: '#8fb8e8',
     onBlueMuted: '#3b536c',
     // Darker means more progress.
     shades: { none: '#e2ecf6', zero: '#d0e1f6', 1: '#bcd6f5', 2: '#7fb0ec', 3: '#2f74d3', 4: '#174e9b' },
@@ -94,7 +95,6 @@ export const palettes: Record<ThemeName, Palette> = {
     restButtonText: '#13283d',
     faint: '#54687c',
     accent: '#1a56a8',
-    kinds: { drop: '#1a56a8', partial: '#1a56a8', superset: '#1a56a8' },
   },
   dark: {
     background: '#0e1a27',
@@ -114,6 +114,7 @@ export const palettes: Record<ThemeName, Palette> = {
     inProgress: '#1d3f69',
     logged: '#24507f',
     warmup: '#1b3149',
+    join: '#336eb0',
     onBlueMuted: '#c3d7ee',
     // On a dark ground the strongest level is the brightest.
     shades: { none: '#26394d', zero: '#254566', 1: '#24507f', 2: '#336eb0', 3: '#76b0f8', 4: '#c4defd' },
@@ -127,7 +128,6 @@ export const palettes: Record<ThemeName, Palette> = {
     restButtonText: '#13283d',
     faint: '#a3b5c7',
     accent: '#8dbcfa',
-    kinds: { drop: '#8dbcfa', partial: '#8dbcfa', superset: '#8dbcfa' },
   },
 };
 

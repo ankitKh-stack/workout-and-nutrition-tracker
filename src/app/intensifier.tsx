@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { KeyboardAwareScroll } from '@/components/KeyboardAwareScroll';
-import { Button, EmptyText, ErrorView, Field, InlineError, ListRow } from '@/components/ui';
+import { Button, CardList, CardRow, Chevron, EmptyText, ErrorView, Field, InlineError } from '@/components/ui';
 import {
   addExercise,
   addIntensifier,
@@ -20,9 +20,7 @@ import { useTheme } from '@/theme/settings';
 // can be picked from the day's exercises or added on the spot.
 export default function IntensifierScreen() {
   const db = useSQLiteContext();
-  const { styles, colors } = useTheme();
-  // Each kind keeps the same colour mark it has on the logging screen.
-  const mark = (color: string) => ({ borderLeftWidth: 3, borderLeftColor: color });
+  const { styles } = useTheme();
   const { workoutId, setId } = useLocalSearchParams<{ workoutId: string; setId: string }>();
   const { data, error, reload } = useFocusData(
     () => getIntensifierPickerData(db, workoutId, setId),
@@ -91,35 +89,27 @@ export default function IntensifierScreen() {
       {/* On the partner step the error shows under the New exercise field instead. */}
       {saveError && step === 'choose' ? <InlineError>{saveError}</InlineError> : null}
       {step === 'choose' ? (
-        <>
-          <ListRow title="Drop set" subtitle="Lower the weight and keep going" style={mark(colors.kinds.drop)} onPress={() => pick('drop')} />
-          <ListRow
-            title="Partial reps"
-            subtitle="Extra short-range reps at the same weight"
-            style={mark(colors.kinds.partial)}
-            onPress={() => pick('partial')}
-          />
-          <ListRow
+        <CardList>
+          <CardRow title="Drop set" subtitle="Lower the weight and keep going" onPress={() => pick('drop')} />
+          <CardRow title="Partial reps" subtitle="Extra short-range reps at the same weight" onPress={() => pick('partial')} />
+          <CardRow
             title="Superset"
-            style={mark(colors.kinds.superset)}
-            subtitle={
-              data.hasSuperset ? 'This set already has a superset' : 'Pair this set with a set of another exercise'
-            }
+            subtitle={data.hasSuperset ? 'This set already has a superset' : 'Pair this set with a set of another exercise'}
+            right={<Chevron />}
             disabled={data.hasSuperset}
             onPress={() => setStep('partner')}
           />
-        </>
+        </CardList>
       ) : (
         <>
           {data.partners.length === 0 ? <EmptyText>No other exercises on this day yet. Add one below.</EmptyText> : null}
-          {data.partners.map((p) => (
-            <ListRow
-              key={p.exerciseId}
-              title={p.name}
-              subtitle={p.variationName}
-              onPress={() => pick('superset', p.exerciseId)}
-            />
-          ))}
+          {data.partners.length > 0 ? (
+            <CardList>
+              {data.partners.map((p) => (
+                <CardRow key={p.exerciseId} title={p.name} subtitle={p.variationName} onPress={() => pick('superset', p.exerciseId)} />
+              ))}
+            </CardList>
+          ) : null}
           {/* A new exercise is added to the day and paired with this set in one go. */}
           <View style={[styles.buttonRow, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, gap: 4 }}>
@@ -134,9 +124,10 @@ export default function IntensifierScreen() {
                 maxLength={60}
                 returnKeyType="done"
                 onSubmitEditing={addNew}
+                invalid={!!saveError}
                 accessibilityLabel="New exercise name"
               />
-              {saveError ? <InlineError>{saveError}</InlineError> : null}
+              {saveError ? <InlineError underField>{saveError}</InlineError> : null}
             </View>
             <Button label="Add" variant="primary" onPress={addNew} disabled={!canAddNew} />
           </View>

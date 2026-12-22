@@ -6,6 +6,7 @@ import { fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
 const NUMBER = { fontFamily: fonts.medium, fontSize: 25, lineHeight: 32 } as const;
+const SMALL_NUMBER = { fontFamily: fonts.medium, fontSize: 20, lineHeight: 26 } as const;
 
 type Props = TextInputProps & {
   value: string;
@@ -14,6 +15,8 @@ type Props = TextInputProps & {
   /** Colour of the suffix, readable on the capsule's own colour. */
   suffixColor: string;
   invalid?: boolean;
+  /** In the smaller capsule of an intensifier. */
+  small?: boolean;
 };
 
 /**
@@ -21,11 +24,12 @@ type Props = TextInputProps & {
  * whole area focuses the input. A line under the number marks focus, or an
  * invalid value.
  */
-export function CapsuleInput({ value, suffix, suffixColor, invalid, onFocus, onBlur, ...rest }: Props) {
+export function CapsuleInput({ value, suffix, suffixColor, invalid, small, onFocus, onBlur, ...rest }: Props) {
   const { styles, colors } = useTheme();
   const [focused, setFocused] = useState(false);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const ensureVisible = useEnsureVisible();
+  const number = small ? SMALL_NUMBER : NUMBER;
   const line = invalid ? colors.negative : focused ? colors.primary : 'transparent';
   return (
     <Pressable
@@ -33,11 +37,11 @@ export function CapsuleInput({ value, suffix, suffixColor, invalid, onFocus, onB
       tabIndex={-1}
       onPress={() => input.current?.focus()}
       // With large text the unit goes under the number.
-      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 3, minHeight: 50, paddingVertical: 9 }}
+      style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 3, minHeight: 50, paddingVertical: small ? 12 : 9 }}
     >
       <View style={{ maxWidth: '100%' }}>
         {/* Gives the input the width of its text, so the unit follows the number. */}
-        <Text aria-hidden accessible={false} numberOfLines={1} style={[NUMBER, styles.number, { opacity: 0 }]}>
+        <Text aria-hidden accessible={false} numberOfLines={1} style={[number, styles.number, { opacity: 0 }]}>
           {value || '–'}
         </Text>
         <TextInput
@@ -57,7 +61,7 @@ export function CapsuleInput({ value, suffix, suffixColor, invalid, onFocus, onB
             setFocused(false);
           }}
           style={[
-            { fontFamily: NUMBER.fontFamily, fontSize: NUMBER.fontSize, color: colors.text },
+            { fontFamily: number.fontFamily, fontSize: number.fontSize, color: colors.text },
             styles.number,
             {
               position: 'absolute',

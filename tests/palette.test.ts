@@ -47,7 +47,6 @@ for (const theme of themes) {
   add('onFood', c.onFood, { calories: c.calories, macro: c.macro });
   add('onRest', c.onRest, { rest: c.rest, restFill: c.restFill });
   add('restButtonText', c.restButtonText, { restButton: c.onRest });
-  for (const [kind, color] of Object.entries(c.kinds)) add(`${kind} label`, color, { surface, background });
   for (const level of levels) add('date', onShade(level, theme), { [`shade ${level}`]: c.shades[level] });
 
   test(`${theme}: every text and background pair in use is at least 4.5:1`, () => {

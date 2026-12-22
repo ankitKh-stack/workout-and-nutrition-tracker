@@ -1,9 +1,7 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
 
 import { CapsuleInput } from '@/components/CapsuleInput';
-import { Field, InlineError } from '@/components/ui';
 import { updateSetField } from '@/data/repository';
 import { fromDisplayWeight, parseReps, parseWeight, toDisplayWeight } from '@/lib/format';
 import { enqueueWrite } from '@/lib/writeQueue';
@@ -25,25 +23,28 @@ type Props = {
   onBlurValue?: (value: number | null) => void;
   /** Called when a write fails, with a function that retries it. */
   onSaveError: (retry: () => Promise<void>) => void;
-  /** Drawn inside a set's capsule, which shows the error itself: the suffix's colour, and where to send the error. */
-  capsule?: { suffixColor: string; onError: (message: string | null) => void };
+  /** Called with what is wrong with the typed value, or null; the capsule around the field shows it. */
+  onError: (message: string | null) => void;
+  /** Colour of the unit after the number, readable on the capsule. */
+  suffixColor: string;
+  small?: boolean;
 };
 
 /**
- * A reps or weight input that saves itself: within 500 ms of the last
+ * A reps or weight input inside a capsule that saves itself: within 500 ms of the last
  * keystroke, on blur, and on unmount, so a restart at any moment keeps what
  * was typed (SPEC.md 3.5, 6). Invalid values are shown but never saved.
  * Weights are typed in the chosen unit and stored in kg.
  */
-export function SetField({ setId, field, initial, autoFocus, onValueChange, onEdit, onBlurValue, onSaveError, capsule }: Props) {
+export function SetField({ setId, field, initial, autoFocus, onValueChange, onEdit, onBlurValue, onSaveError, onError, suffixColor, small }: Props) {
   const db = useSQLiteContext();
   const { unit } = useSettings();
   const shown = initial === null ? null : field === 'weight' ? toDisplayWeight(initial, unit) : initial;
   const [text, setText] = useState(shown === null ? '' : String(shown));
-  const [error, setErrorState] = useState<string | null>(null);
+  const [invalid, setInvalid] = useState(false);
   const setError = (message: string | null) => {
-    setErrorState(message);
-    capsule?.onError(message);
+    setInvalid(message !== null);
+    onError(message);
   };
   const pending = useRef<{ value: number | null } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -81,25 +82,22 @@ export function SetField({ setId, field, initial, autoFocus, onValueChange, onEd
     timer.current = setTimeout(flush, SAVE_DELAY_MS);
   }
 
-  const input = {
-    value: text,
-    onChangeText,
-    onBlur: () => {
-      flush();
-      const parsed = field === 'reps' ? parseReps(text) : parseWeight(text);
-      onBlurValue?.(parsed.ok ? parsed.value : null);
-    },
-    keyboardType: field === 'reps' ? 'number-pad' : 'decimal-pad',
-    autoFocus,
-    invalid: !!error,
-    accessibilityLabel: field === 'reps' ? 'Reps' : `Weight in ${unit}`,
-  } as const;
-
-  if (capsule) return <CapsuleInput {...input} suffix={field === 'reps' ? 'reps' : unit} suffixColor={capsule.suffixColor} />;
   return (
-    <View style={{ flex: 1, gap: 2 }}>
-      <Field {...input} placeholder={field === 'reps' ? 'Reps' : unit} style={{ paddingVertical: 8 }} />
-      {error ? <InlineError>{error}</InlineError> : null}
-    </View>
+    <CapsuleInput
+      value={text}
+      onChangeText={onChangeText}
+      onBlur={() => {
+        flush();
+        const parsed = field === 'reps' ? parseReps(text) : parseWeight(text);
+        onBlurValue?.(parsed.ok ? parsed.value : null);
+      }}
+      keyboardType={field === 'reps' ? 'number-pad' : 'decimal-pad'}
+      autoFocus={autoFocus}
+      invalid={invalid}
+      accessibilityLabel={field === 'reps' ? 'Reps' : `Weight in ${unit}`}
+      suffix={field === 'reps' ? 'reps' : unit}
+      suffixColor={suffixColor}
+      small={small}
+    />
   );
 }

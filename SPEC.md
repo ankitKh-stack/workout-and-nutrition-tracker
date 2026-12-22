@@ -201,7 +201,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.5 Exercise logging
 
-**Summary:** The screen where the user records what they lift. It shows the current variation of the exercise, what they did last time on that variation, and one capsule per set, holding its number, reps and weight, which fills with blue once the set is logged. Each set can have intensifiers attached (drop set, partial reps, superset), which appear as indented rows under it. A ⋮ menu in the header lets the user change variation without losing anything already logged, and write a note on the variation.
+**Summary:** The screen where the user records what they lift. It shows the current variation of the exercise, what they did last time on that variation, and one capsule per set, holding its number, reps and weight, which fills with blue once the set is logged. Each set can have intensifiers attached (drop set, partial reps, superset), which appear as smaller capsules joined to it. A ⋮ menu in the header lets the user change variation without losing anything already logged, and write a note on the variation.
 
 **What the user sees, top to bottom:**
 1. Header: the exercise name, with a ⋮ button ("Variation options") at the right. Tapping ⋮ opens a small menu panel under the header with "Swap" and either "Write" (the variation has no note) or "Edit" (it has one); tapping ⋮ again or picking an item closes it.
@@ -215,17 +215,17 @@ These terms are used throughout the spec. They are defined for a reader who has 
    - **The fill:** the capsule fills with blue when the set counts as done under the rest timer's rule below (reps and weight both filled in, and the user moves off a field), and empties when a value is cleared. The fill takes a quarter of a second, never blocks typing, is instant with reduced motion on, and doesn't play when the screen opens.
    - **The outline:** the first set that isn't done is outlined in blue.
    Under the capsule: last time's numbers for the same set ("Last 8 × 60"), then "+ Intensifier" and "Remove set" as text actions.
-   Between the capsule and that line, its intensifier rows are shown in an indented panel, in the order added:
-   - Drop set row: label "Drop", "Reps" field, "kg" field, "Remove".
-   - Partial reps row: label "Partials", "Reps" field, and read-only text showing the parent set's weight ("@ 20 kg", or "@ — kg" if the parent weight is empty), "Remove". There is no weight field.
-   - Superset row: label "Superset: Triceps pushdown" (the partner exercise's name, plus its variation name in brackets if it differs), "Reps" field, "kg" field, "Remove".
-   - Superset partner sets that were started from another exercise (see below) appear in this exercise's list as normal-looking rows labelled "Superset with Bicep curl, Set 2", with "Reps" and "kg" fields, so they can be edited from either side.
+   Between the capsule and that line, its intensifiers are shown as smaller capsules, indented and joined to it by a short line, in the order added. Each is named in words, never by colour, holds its own inputs and a **×** to remove it, and fills with the same blue once its row is done:
+   - Drop set: "Drop set", reps and weight.
+   - Partial reps: "Partial reps", reps, and read-only text showing the parent set's weight ("at 20 kg", or "at — kg" if the parent weight is empty). There is no weight field.
+   - Superset: "Superset: Triceps pushdown" (the partner exercise's name, plus its variation name in brackets if it differs) on a line of its own, shortened with an ellipsis if it is too long, over reps and weight.
+   - Superset partner sets that were started from another exercise (see below) follow this exercise's sets as capsules labelled "Superset with Bicep curl, Set 2", with reps and weight, so they can be edited from either side. They have no ×.
 6. "Add set" text action at the end of the list. Tapping it shows two choices: "Working set" (first) and "Warm-up set".
 
 **Fields and controls:**
 - Reps fields: numeric keypad, whole numbers 0–999.
 - Weight (kg) fields: decimal keypad, numbers 0–9999 with at most 2 decimal places.
-- ⋮ menu (Swap, Write / Edit), "+ Intensifier" and "Remove set" per normal set ("+ Intensifier" on working sets only), "Remove" per intensifier row, "Add set", "Also logged this workout" link.
+- ⋮ menu (Swap, Write / Edit), "+ Intensifier" and "Remove set" per normal set ("+ Intensifier" on working sets only), × per intensifier, "Add set", "Also logged this workout" link.
 - Back navigation returns to Day detail.
 
 **Actions:**
@@ -235,8 +235,8 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - Focusing a field while the keyboard is open, or opening the keyboard → the screen scrolls so the field sits just above the keyboard, and extra space equal to the keyboard's height is added at the end of the list so every row can be scrolled into view. (Reason: on Android the app is drawn edge to edge, so the keyboard otherwise covers the lower fields.)
 - Typing in a field → the value is saved to storage within 500 ms of the last keystroke, and again when the field loses focus or the user leaves the screen. (Reason: the prototype must survive an app restart at any moment, including mid-workout.)
 - "+ Intensifier" → opens the Intensifier picker (3.6) for that set.
-- "Remove" on a normal set → removes the set and every intensifier row attached to it, after a confirmation "Remove Set 2 and its 1 intensifier?" when it has intensifiers; with no intensifiers it is removed immediately. Remaining sets renumber.
-- "Remove" on an intensifier row → removes that row only, immediately.
+- "Remove set" → removes the set and every intensifier row attached to it, after a confirmation "Remove Set 2 and its 1 intensifier?" when it has intensifiers; with no intensifiers it is removed immediately. Remaining sets renumber.
+- × on an intensifier → removes that intensifier only, immediately.
 - "Swap" → opens Variation swap (3.7).
 - "Write" / "Edit" → opens the note window for the selected variation:
   - **What a note is for:** setup details that reps and weight can't hold, such as "bench at notch 3, seat 2". There is one note per variation, and it carries over from workout to workout until edited. Swapping variation shows the other variation's own note.
@@ -250,7 +250,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Empty state:** When the selected variation has no sets in this workout, the set list shows one empty normal set row already created (Set 1, empty fields). (Reason: the user's notes say a newly typed exercise is "created with Sets and Reps fields", so fields should be visible immediately.) This auto-created row is only created when the screen is opened, not on every swap back; after a swap the settled rule applies (see 3.7).
 
 **Error states:**
-- A value outside the allowed range or not a number (for example pasted text): the capsule gets a red outline, the value a red underline, and the message "Enter a whole number from 0 to 999" (reps) or "Enter a number from 0 to 9999" (weight) shows directly under the capsule (on an intensifier row, under its field); the invalid value is not saved, and the last valid value (or empty) remains in storage.
+- A value outside the allowed range or not a number (for example pasted text): the capsule gets a red outline, the value a red underline, and the message "Enter a whole number from 0 to 999" (reps) or "Enter a number from 0 to 9999" (weight) shows directly under the capsule, on a set and an intensifier alike; the invalid value is not saved, and the last valid value (or empty) remains in storage.
 - Empty fields are allowed and are stored as empty (null). They count as 0 in volume (section 5.7).
 - Storage write fails: a line at the top of the screen "Last change was not saved. Try again." with a "Retry" button that re-sends the pending writes.
 
@@ -292,20 +292,20 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.6 Intensifier picker
 
-**Summary:** A small list that appears when the user taps "+ Intensifier" on a set. It offers exactly three choices — Drop set, Partial reps and Superset. Choosing one adds an indented row under that set.
+**Summary:** A small list that appears when the user taps "+ Intensifier" on a set. It offers exactly three choices — Drop set, Partial reps and Superset. Choosing one adds a smaller capsule under that set.
 
 **What the user sees:**
 - Title: "Add intensifier to Set 2".
-- Three rows, each with a one-line explanation:
+- One panel with three rows, each with a one-line explanation:
   - "Drop set — lower the weight and keep going"
   - "Partial reps — extra short-range reps at the same weight"
   - "Superset — pair this set with a set of another exercise"
 - "Cancel".
 
 **Actions:**
-- Drop set → closes the picker and adds an indented Drop row (empty Reps and kg) under the parent set. Reps field gets focus.
-- Partial reps → closes and adds an indented Partials row (empty Reps, weight shown from the parent set).
-- Superset → replaces the list with "Choose the other exercise": a list of every other exercise in the same day (each row showing the exercise name and its currently selected variation). Tapping one closes the picker and adds an indented Superset row (empty Reps and kg) bound to that exercise's currently selected variation.
+- Drop set → closes the picker and adds an empty Drop set capsule under the parent set. Reps field gets focus.
+- Partial reps → closes and adds an empty Partial reps capsule (weight shown from the parent set).
+- Superset → replaces the list with "Choose the other exercise": one panel listing every other exercise in the same day (each row showing the exercise name and its currently selected variation). Tapping one closes the picker and adds an empty Superset capsule bound to that exercise's currently selected variation.
 - Below the list, a "New exercise" field with "Add": it adds the typed exercise to the day (same rules as 3.4, so a duplicate name shows "This day already has an exercise called 'Dips'.") and immediately pairs it as this set's superset partner.
 - Cancel → closes; nothing added.
 
@@ -435,7 +435,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Settings are stored in the `settings` record (5.9) and loaded before the first screen renders, so the app never flashes the wrong theme. Until the user picks a theme, the phone's system appearance is used.
 - Weights are stored in kg. Display value = kg ÷ 0.45359237 for lb, rounded to 2 decimals; a value typed in lb is stored as value × 0.45359237 at full precision, so it shows back exactly as typed. Volumes are computed in kg and converted for display, so percentage changes and shades do not depend on the unit.
-- Field labels, placeholders, "Last time", partial-reps "@ … lb" text and calendar volumes all use the chosen unit.
+- Field labels, placeholders, "Last time", partial-reps "at … lb" text and calendar volumes all use the chosen unit.
 
 ### 3.11 Exercise history
 
@@ -445,7 +445,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - Header: the exercise name.
 - When the exercise has more than one variation: a row of pill chips, one per variation, with the current variation selected. Tapping a chip shows that variation's history; it does not change which variation the next workout opens on.
 - When the selected variation has a note: a "Note" card showing it (up to 3 lines). Tapping it opens the same note window as on the logging screen (3.5), where the note can be read and edited. No note means no card.
-- Up to the 5 most recent completed workouts that logged sets on the selected variation, newest first. Each is a card with the date ("23 Oct 2026"), the volume of that variation in that workout ("Volume 920 kg", superset partner rows excluded because they belong to the other exercise), and each set ("Set 1   10 × 60 kg") followed by its intensifier rows, indented with the intensifier's colour ("Drop  8 × 40 kg", "Partials  4 @ 60 kg", "Superset: Triceps pushdown  12 × 25 kg").
+- Up to the 5 most recent completed workouts that logged sets on the selected variation, newest first. Each is a card with the date ("23 Oct 2026"), the volume of that variation in that workout ("Volume 920 kg", superset partner rows excluded because they belong to the other exercise), and each set ("Set 1   10 × 60 kg") followed by its intensifier rows, indented and named, with no colour of their own ("Drop set  8 × 40 kg", "Partial reps  4 at 60 kg", "Superset: Triceps pushdown  12 × 25 kg").
 - A closing hint: "To log sets, tap Start workout on the day screen."
 
 **Empty state:** "No logged workouts for this variation yet."
@@ -505,11 +505,11 @@ Precondition: "Push Day" contains "Bench press" and "Triceps pushdown" and no wo
 2. Tap "Bench press". Exercise logging opens with the variation "Bench press", "No history for this variation yet", and one empty row "Set 1".
 3. In Set 1, enter Reps 10, kg 60.
 4. Tap "Add set"; in Set 2 enter Reps 8, kg 60.
-5. On Set 2, tap "+ Intensifier" → "Drop set". An indented "Drop" row appears under Set 2. Enter Reps 6, kg 40.
-6. On Set 2, tap "+ Intensifier" → "Partial reps". An indented "Partials" row appears under the Drop row, showing "@ 60 kg". Enter Reps 4.
-7. On Set 1, tap "+ Intensifier" → "Superset" → choose "Triceps pushdown". An indented "Superset: Triceps pushdown" row appears under Set 1. Enter Reps 12, kg 25.
+5. On Set 2, tap "+ Intensifier" → "Drop set". A smaller "Drop set" capsule appears under Set 2. Enter Reps 6, kg 40.
+6. On Set 2, tap "+ Intensifier" → "Partial reps". A "Partial reps" capsule appears under the drop set, showing "at 60 kg". Enter Reps 4.
+7. On Set 1, tap "+ Intensifier" → "Superset" → choose "Triceps pushdown". A "Superset: Triceps pushdown" capsule appears under Set 1. Enter Reps 12, kg 25.
 8. Go back to Day detail. "Bench press" shows "2 sets logged"; "Triceps pushdown" shows "1 set logged".
-9. Tap "Triceps pushdown". Its logging screen shows a row "Superset with Bench press, Set 1" with Reps 12 and kg 25.
+9. Tap "Triceps pushdown". Its logging screen shows a capsule "Superset with Bench press, Set 1" with Reps 12 and kg 25.
 10. Go back and tap "Finish workout". The banner "Workout saved" appears; the status line shows "Last workout: <today>"; the button reads "Start workout".
 
 **Expected end state:** The workout is completed with volume **1,860**, calculated as: Set 1 10 × 60 = 600; Set 2 8 × 60 = 480; Drop 6 × 40 = 240; Partials 4 × 60 (parent weight) = 240; Superset partner 12 × 25 = 300 → 600 + 480 + 240 + 240 + 300 = 1,860. The Calendar tab shows today's square at Level 4 (first workout counts as +100%), and tapping it shows "Push Day — Volume: 1,860 — First workout — counted as +100% — Level 4". Starting a new workout and opening "Bench press" shows "Last 10 × 60" and, once added, "Last 8 × 60" under Sets 1 and 2. All values remain after a force-close and reopen, including if the app is closed between steps 3 and 10 (the in-progress workout and its rows reappear, and Day detail shows "Finish workout").

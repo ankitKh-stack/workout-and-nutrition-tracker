@@ -6,25 +6,25 @@ import { useSettings, useTheme } from '@/theme/settings';
 
 /**
  * Read-only lines for logged sets: warm-ups ("W1", lighter), then "Set 1 · 10 × 60 kg", each followed by its
- * intensifier rows with their kind's colour edge. Used by exercise history
+ * intensifiers, indented and named. Used by exercise history
  * and the History tab's workout screen.
  */
 export function SetLines({ sets }: { sets: NormalSetRow[] }) {
-  const { styles, colors } = useTheme();
+  const { styles } = useTheme();
   const { unit } = useSettings();
 
   const w = (kg: number | null) => `${formatWeight(kg, unit)} ${unit}`;
   // `quiet`: a warm-up, in lighter text.
-  const line = (label: string, value: string, color?: string, indent = false, quiet = false) => (
+  const line = (label: string, value: string, { indent = false, quiet = false } = {}) => (
     <View
       key={label + value}
       accessibilityLabel={quiet ? `Warm-up ${label.slice(1)}, ${value}` : undefined}
       style={[
-        { flexDirection: 'row', alignItems: 'baseline', minHeight: 28 },
-        indent && { marginLeft: 12, paddingLeft: 12, borderLeftWidth: 3, borderLeftColor: color },
+        { flexDirection: 'row', alignItems: 'baseline', gap: 12, minHeight: 28 },
+        indent && { marginLeft: 24 },
       ]}
     >
-      <Text style={[indent || quiet ? styles.muted : styles.bodyStrong, { flex: 1 }, indent && color ? { color } : null]} numberOfLines={1}>
+      <Text style={[indent || quiet ? styles.muted : styles.bodyStrong, { flex: 1 }]} numberOfLines={1}>
         {label}
       </Text>
       <Text style={[indent || quiet ? styles.muted : styles.body, styles.number]}>{value}</Text>
@@ -36,14 +36,14 @@ export function SetLines({ sets }: { sets: NormalSetRow[] }) {
       {sets.map((s) => (
         <View key={s.setId} style={{ gap: 2 }}>
           {s.warmup
-            ? line(`W${s.number}`, `${s.reps ?? '—'} × ${w(s.weight)}`, undefined, false, true)
+            ? line(`W${s.number}`, `${s.reps ?? '—'} × ${w(s.weight)}`, { quiet: true })
             : line(`Set ${s.number}`, `${s.reps ?? '—'} × ${w(s.weight)}`)}
           {s.intensifiers.map((i) =>
             i.type === 'drop'
-              ? line('Drop set', `${i.reps ?? '—'} × ${w(i.weight)}`, colors.kinds.drop, true)
+              ? line('Drop set', `${i.reps ?? '—'} × ${w(i.weight)}`, { indent: true })
               : i.type === 'partial'
-                ? line('Partial reps', `${i.reps ?? '—'} at ${w(s.weight)}`, colors.kinds.partial, true)
-                : line(`Superset: ${i.partnerLabel}`, `${i.reps ?? '—'} × ${w(i.weight)}`, colors.kinds.superset, true),
+                ? line('Partial reps', `${i.reps ?? '—'} at ${w(s.weight)}`, { indent: true })
+                : line(`Superset: ${i.partnerLabel}`, `${i.reps ?? '—'} × ${w(i.weight)}`, { indent: true }),
           )}
         </View>
       ))}

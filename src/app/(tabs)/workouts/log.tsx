@@ -276,18 +276,17 @@ export default function LogScreen() {
         ) : null}
 
         {data.partnerSets.map((p) => (
-          <View key={`${unit}:${p.setId}:${p.reps}:${p.weight}`} style={[styles.card, edge(colors.kinds.superset)]}>
-            <Text style={[styles.bodyStrong, { color: colors.kinds.superset }]}>{p.label}</Text>
-            <FieldPair
-              setId={p.setId}
-              reps={p.reps}
-              weight={p.weight}
-              onSaveError={onSaveError}
-              kind="superset"
-              // The parent set's other rows are on its own exercise's screen; from here the pair ends with this row.
-              onDone={() => rest.offer({ dayId: data.dayId, workoutId }, p.setNumber)}
-            />
-          </View>
+          <AttachedCapsule
+            key={p.setId}
+            label={p.label}
+            kind="superset"
+            setId={p.setId}
+            reps={p.reps}
+            weight={p.weight}
+            onSaveError={onSaveError}
+            // The parent set's other rows are on its own exercise's screen; from here the pair ends with this row.
+            onDone={() => rest.offer({ dayId: data.dayId, workoutId }, p.setNumber)}
+          />
         ))}
 
         <Button label="Add set" variant="link" onPress={() => setAdding((a) => !a)} />
@@ -319,8 +318,6 @@ export default function LogScreen() {
     </View>
   );
 }
-
-const edge = (color: string) => ({ borderLeftWidth: 3, borderLeftColor: color });
 
 /** The two choices under "Add set"; scrolls itself above the keyboard when it opens. */
 function AddSetChooser({ onPick }: { onPick: (warmup: boolean) => void }) {
@@ -378,80 +375,121 @@ function useRowDone(
   };
 }
 
-/** The reps and weight of an intensifier or superset row, each with its label above the field. */
-function FieldPair({
+/**
+ * A smaller capsule for an intensifier, or for a set logged through another
+ * exercise's superset. It fills like a set's capsule once its row is done.
+ */
+function AttachedCapsule({
+  label,
+  kind,
   setId,
   reps,
   weight,
-  autoFocus,
+  atWeight,
+  autoFocus = false,
   onSaveError,
-  kind,
   onDone,
+  onRemove,
 }: {
+  label: string;
+  kind: Exclude<RowKind, 'normal'>;
   setId: string;
   reps: number | null;
   weight: number | null;
+  /** Partial reps only: their set's weight in words, in place of a weight field. */
+  atWeight?: string;
   autoFocus?: boolean;
   onSaveError: (retry: () => Promise<void>) => void;
-  kind: RowKind;
   /** Called once, when this row is done for the first time. */
   onDone?: () => void;
+  onRemove?: () => void;
 }) {
-  const { styles } = useTheme();
+  const { styles, colors } = useTheme();
   const { unit } = useSettings();
-  const left = useRowDone(kind, reps, weight, onDone);
+  // As on a set: what was typed gives way when the stored values or the unit change.
+  const key = `${unit}:${reps}:${weight}`;
+  const fresh = { key, done: newlyDone(false, kind, reps, weight), errors: NO_ERRORS };
+  const [local, setLocal] = useState(fresh);
+  if (local.key !== key) setLocal(fresh);
+
+  const { done } = local;
+  const quiet = done ? colors.onBlueMuted : colors.muted;
+  const errors = errorList(local.errors);
   return (
-    <View style={{ flexDirection: 'row', gap: 10 }}>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={styles.label}>Reps</Text>
-        <SetField
-          setId={setId}
-          field="reps"
-          initial={reps}
-          autoFocus={autoFocus}
-          onBlurValue={left('reps')}
-          onSaveError={onSaveError}
-        />
-      </View>
-      <View style={{ flex: 1, gap: 4 }}>
-        <Text style={styles.label}>Weight ({unit})</Text>
-        <SetField
-          setId={setId}
-          field="weight"
-          initial={weight}
-          onBlurValue={left('weight')}
-          onSaveError={onSaveError}
-        />
-      </View>
+    <View>
+      <FillCapsule
+        fill={done ? 1 : 0}
+        trackColor={colors.surface}
+        fillColor={colors.logged}
+        radius={26}
+        style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, paddingLeft: 20, paddingRight: 9 }}
+      >
+        {/* With large text the numbers go under the label. */}
+        <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Text
+            numberOfLines={1}
+            accessibilityLabel={`${label}, ${done ? 'logged' : 'not logged'}`}
+            style={[
+              styles.bodyStrong,
+              { fontSize: 13, lineHeight: 18, minWidth: 86 },
+              // The other exercise's name needs the whole line.
+              kind === 'superset' && { width: '100%', marginTop: 10, marginBottom: -6 },
+            ]}
+          >
+            {label}
+          </Text>
+          <SetInputs
+            key={key}
+            small
+            kind={kind}
+            setId={setId}
+            reps={reps}
+            weight={weight}
+            atWeight={atWeight}
+            autoFocus={autoFocus}
+            suffixColor={quiet}
+            onError={(field, message) => setLocal((l) => ({ ...l, errors: { ...l.errors, [field]: message } }))}
+            onLeave={(nowDone) => setLocal((l) => ({ ...l, done: nowDone }))}
+            onSaveError={onSaveError}
+            onDone={onDone}
+          />
+        </View>
+        {onRemove ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Remove ${label}`}
+            onPress={onRemove}
+            style={({ pressed }) => [{ width: 44, height: 50, alignItems: 'center', justifyContent: 'center' }, pressed && styles.pressed]}
+          >
+            <Ionicons name="close" size={18} color={quiet} />
+          </Pressable>
+        ) : null}
+        {errors.length > 0 ? <CapsuleOutline color={colors.negative} radius={26} /> : null}
+      </FillCapsule>
+      <CapsuleErrors errors={errors} />
     </View>
   );
 }
 
-/** The reps field of a partial reps row, which is done with reps alone. */
-function PartialRepsField({
-  setId,
-  reps,
-  autoFocus,
-  onSaveError,
-  onDone,
-}: {
-  setId: string;
-  reps: number | null;
-  autoFocus?: boolean;
-  onSaveError: (retry: () => Promise<void>) => void;
-  onDone?: () => void;
-}) {
-  const left = useRowDone('partial', reps, null, onDone);
+type FieldErrors = Record<'reps' | 'weight', string | null>;
+const NO_ERRORS: FieldErrors = { reps: null, weight: null };
+const errorList = (e: FieldErrors) => [e.reps, e.weight].filter((m) => m !== null);
+
+function CapsuleOutline({ color, radius }: { color: string; radius: number }) {
   return (
-    <SetField
-      setId={setId}
-      field="reps"
-      initial={reps}
-      autoFocus={autoFocus}
-      onBlurValue={left('reps')}
-      onSaveError={onSaveError}
+    <View
+      style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius, borderWidth: 2, borderColor: color, pointerEvents: 'none' }}
     />
   );
+}
+
+/** What is wrong with the values in the capsule above. */
+function CapsuleErrors({ errors }: { errors: string[] }) {
+  return errors.map((e) => (
+    <View key={e} style={{ paddingTop: 5, paddingHorizontal: 4 }}>
+      <InlineError underField>{e}</InlineError>
+    </View>
+  ));
 }
 
 type SetBlockProps = {
@@ -475,7 +513,7 @@ type SetBlockProps = {
   onFill?: () => void;
 };
 
-/** A normal set: its capsule, its intensifier rows, then last time's numbers and its actions. */
+/** A normal set: its capsule, its intensifiers' capsules, then last time's numbers and its actions. */
 function SetBlock(props: SetBlockProps) {
   const { set, done, next, last, focusId, onLeave, onSaveError, onAddIntensifier, onRemove, onRemoveIntensifier, onRest, onFill } = props;
   const { styles, colors } = useTheme();
@@ -489,7 +527,7 @@ function SetBlock(props: SetBlockProps) {
     typed: false,
     // In the display unit, so partial-reps rows show the parent weight as it is typed.
     weight: set.weight === null ? null : toDisplayWeight(set.weight, unit),
-    errors: { reps: null, weight: null } as Record<'reps' | 'weight', string | null>,
+    errors: NO_ERRORS,
   };
   const [local, setLocal] = useState(fresh);
   if (local.key !== valuesKey) setLocal(fresh);
@@ -502,7 +540,7 @@ function SetBlock(props: SetBlockProps) {
 
   const name = setName(set);
   const lastText = last ? `${last.reps ?? '—'} × ${formatWeight(last.weight, unit)}` : null;
-  const errors = [local.errors.reps, local.errors.weight].filter((e) => e !== null);
+  const errors = errorList(local.errors);
   const outline = errors.length > 0 ? colors.negative : next ? colors.primary : null;
 
   return (
@@ -523,7 +561,10 @@ function SetBlock(props: SetBlockProps) {
         </Text>
         <SetInputs
           key={valuesKey}
-          set={set}
+          kind="normal"
+          setId={set.setId}
+          reps={set.reps}
+          weight={set.weight}
           autoFocus={focusId === set.setId}
           suffixColor={done ? colors.onBlueMuted : colors.muted}
           onWeightChange={(weight) => setLocal((l) => ({ ...l, weight }))}
@@ -544,74 +585,28 @@ function SetBlock(props: SetBlockProps) {
             />
           ) : null}
         </SetInputs>
-        {outline ? (
-          <View
-            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 38, borderWidth: 2, borderColor: outline, pointerEvents: 'none' }}
-          />
-        ) : null}
+        {outline ? <CapsuleOutline color={outline} radius={38} /> : null}
       </FillCapsule>
-      {errors.map((e) => (
-        <View key={e} style={{ paddingTop: 5, paddingHorizontal: 4 }}>
-          <InlineError underField>{e}</InlineError>
+      <CapsuleErrors errors={errors} />
+      {set.intensifiers.map((i, index) => (
+        <View key={i.intensifierId} style={{ marginLeft: 34 }}>
+          {/* The short line that joins it to the capsule above. */}
+          <View style={{ width: 3, height: 8, marginLeft: 30, backgroundColor: colors.join }} />
+          <AttachedCapsule
+            label={i.type === 'drop' ? 'Drop set' : i.type === 'partial' ? 'Partial reps' : `Superset: ${i.partnerLabel}`}
+            kind={i.type}
+            setId={i.childSetId}
+            reps={i.reps}
+            weight={i.weight}
+            // Partial reps have no weight field: they use the parent set's weight.
+            atWeight={i.type === 'partial' ? `at ${local.weight === null ? '—' : formatNumber(local.weight)} ${unit}` : undefined}
+            autoFocus={focusId === i.childSetId}
+            onSaveError={onSaveError}
+            onDone={restAfter(index + 1)}
+            onRemove={() => onRemoveIntensifier(i)}
+          />
         </View>
       ))}
-      {set.intensifiers.length > 0 ? (
-        <View key={valuesKey} style={[styles.card, { marginTop: 8, marginLeft: 34 }]}>
-          {set.intensifiers.map((i, index) => {
-            // Each kind has its own mark: a 3px edge and its label in the kind's colour.
-            const color = colors.kinds[i.type];
-            const label = i.type === 'drop' ? 'Drop set' : i.type === 'partial' ? 'Partial reps' : `Superset: ${i.partnerLabel}`;
-            return (
-              <View key={i.intensifierId} style={[{ marginLeft: 12, paddingLeft: 12, gap: 6 }, edge(color)]}>
-                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                  <Text style={[styles.bodyStrong, { color, flex: 1 }]} numberOfLines={1}>
-                    {label}
-                  </Text>
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Remove ${label}`}
-                    onPress={() => onRemoveIntensifier(i)}
-                    hitSlop={8}
-                    style={{ padding: 4 }}
-                  >
-                    <Ionicons name="close" size={18} color={colors.muted} />
-                  </Pressable>
-                </View>
-                {i.type === 'partial' ? (
-                  // Partial reps have no weight field: they use the parent set's weight.
-                  <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-                    <View style={{ flex: 1, gap: 4 }}>
-                      <Text style={styles.label}>Reps</Text>
-                      <PartialRepsField
-                        setId={i.childSetId}
-                        reps={i.reps}
-                        autoFocus={focusId === i.childSetId}
-                        onSaveError={onSaveError}
-                        onDone={restAfter(index + 1)}
-                      />
-                    </View>
-                    <View style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
-                      <Text style={[styles.muted, styles.number]}>
-                        at {local.weight === null ? '—' : formatNumber(local.weight)} {unit}
-                      </Text>
-                    </View>
-                  </View>
-                ) : (
-                  <FieldPair
-                    setId={i.childSetId}
-                    reps={i.reps}
-                    weight={i.weight}
-                    autoFocus={focusId === i.childSetId}
-                    onSaveError={onSaveError}
-                    kind={i.type}
-                    onDone={restAfter(index + 1)}
-                  />
-                )}
-              </View>
-            );
-          })}
-        </View>
-      ) : null}
       <View
         style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, minHeight: 33, paddingLeft: 22, paddingRight: 14 }}
       >
@@ -641,9 +636,14 @@ function SetAction({ label, accessibilityLabel, onPress }: { label: string; acce
   );
 }
 
-/** The reps and weight inputs inside a set's capsule, with "Use last" (the children) after them. */
+/** The reps and weight inputs inside a capsule, with "Use last" (the children) after them. */
 function SetInputs({
-  set,
+  setId,
+  kind,
+  reps,
+  weight,
+  atWeight,
+  small,
   autoFocus,
   suffixColor,
   onWeightChange,
@@ -654,36 +654,48 @@ function SetInputs({
   onDone,
   children,
 }: {
-  set: NormalSetRow;
+  setId: string;
+  kind: RowKind;
+  reps: number | null;
+  weight: number | null;
+  /** Shown in place of the weight field, for partial reps. */
+  atWeight?: string;
+  small?: boolean;
   autoFocus: boolean;
   suffixColor: string;
-  onWeightChange: (value: number | null) => void;
+  onWeightChange?: (value: number | null) => void;
   /** Called on any keystroke in either field. */
-  onEdit: () => void;
+  onEdit?: () => void;
   onError: (field: 'reps' | 'weight', message: string | null) => void;
   onLeave: (done: boolean) => void;
   onSaveError: (retry: () => Promise<void>) => void;
-  /** Called once, when the set is done for the first time. */
+  /** Called once, when the row is done for the first time. */
   onDone?: () => void;
-  children: ReactNode;
+  children?: ReactNode;
 }) {
-  const left = useRowDone('normal', set.reps, set.weight, onDone, onLeave);
+  const { styles } = useTheme();
+  const left = useRowDone(kind, reps, weight, onDone, onLeave);
   const field = (name: 'reps' | 'weight') => ({
-    setId: set.setId,
+    setId,
     field: name,
-    initial: set[name],
+    small,
+    suffixColor,
     onEdit,
+    onError: (message: string | null) => onError(name, message),
     onBlurValue: left(name),
     onSaveError,
-    capsule: { suffixColor, onError: (message: string | null) => onError(name, message) },
   });
   return (
     <>
       <View style={{ width: '28%' }}>
-        <SetField {...field('reps')} autoFocus={autoFocus} />
+        <SetField {...field('reps')} initial={reps} autoFocus={autoFocus} />
       </View>
-      <View style={{ flex: 1, minWidth: 80 }}>
-        <SetField {...field('weight')} onValueChange={onWeightChange} />
+      <View style={{ flex: 1, minWidth: small ? 64 : 80 }}>
+        {atWeight === undefined ? (
+          <SetField {...field('weight')} initial={weight} onValueChange={onWeightChange} />
+        ) : (
+          <Text style={[styles.muted, styles.number, { fontSize: 13, color: suffixColor }]}>{atWeight}</Text>
+        )}
       </View>
       {children}
     </>
