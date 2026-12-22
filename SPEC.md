@@ -142,7 +142,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - Tap "Start workout" → creates an in-progress workout for this day dated today; the status line and button update immediately.
 - **Resume:** when the day's last workout was finished within the last 30 minutes and none is in progress, a "Resume workout finished 18:05" button appears above "Start workout". It puts that workout back in progress with all its sets, as if Finish had not been tapped. If the 30 minutes run out while the screen is open, tapping it shows "This workout ended more than 30 minutes ago, so it can no longer be resumed." and the button disappears.
 - **Auto-end:** a workout in progress with no activity (a set or intensifier added, edited or removed, a variation swapped, or the workout resumed) for over an hour is ended automatically the next time any screen loads, including when the app comes back to the foreground. It is saved as finished at its last activity, so it is already past the resume window. A workout with nothing typed into any set is discarded instead of being saved with zero volume. (Reason: nothing runs in the background while the app is closed, so the check happens on the next read; an accidentally started workout should not leave a zero square on the calendar.) "Finish workout" also checks first: if the workout has already ended this way, nothing is changed and the screen shows "This workout already ended on its own after an hour with no activity."
-- **Rest timer:** a running rest countdown for this day (3.5) shows in a bar above the Start/Finish button. Finishing the workout clears it and cancels its alert.
+- **Rest timer:** a running rest countdown for this day (3.5) shows as a draining capsule above the Start/Finish button. Finishing the workout clears it and cancels its alert.
 - **Personal records:** after a successful Finish, a card at the top lists the sets that beat last time: "🏆 2 PRs this workout", then one line per set, "Bench Set 2 · 8 × 70 kg (was 5 × 70)". A set is a PR when its reps × weight is higher than the same set number's on the same variation in the last completed workout that had that variation (the set the "Last" line shows while logging, 3.5). A tie is not a PR; drop, partial and superset rows don't count; a set with no set at that number last time, or with an empty value on either side, can't be one. No PRs means no card. × closes it, and it is gone after leaving the screen, starting or resuming.
 - Tap an exercise row while a workout is in progress → opens Exercise logging (3.5) for that exercise.
 - Tap an exercise row while no workout is in progress → opens Exercise history (3.11), read-only. No workout is started and nothing is written. (Reason: the user often wants to check what they lifted last time without starting a workout; workouts start only from the "Start workout" button.)
@@ -265,12 +265,12 @@ These terms are used throughout the spec. They are defined for a reader who has 
 ---
 
 **Rest timer (added 8 Nov 2026; design: docs/superpowers/specs/2026-11-08-rest-timer-design.md):**
-- **The prompt.** When a set becomes done for the first time (reps and weight both filled in, and the user moves off a field), a bar at the bottom of the screen shows "Set 2 done · Start 2:00 rest?" with **Start** and **✕**.
+- **The prompt.** When a set becomes done for the first time (reps and weight both filled in, and the user moves off a field), a dark capsule at the bottom of the screen shows "Set 2 done · Start 2:00 rest?" with **Start** and **✕**.
   - It hides itself after 10 seconds.
   - A set with drop set, partial reps or superset rows prompts only when its **last** row is done, so the rest comes after the whole set (decided 8 Nov 2026). A partial reps row is done once its reps are filled in.
   - A superset row shown on the partner exercise's screen prompts when it is done.
   - Editing a set that was already done, or reopening the screen, does not prompt again.
-- **The countdown.** **Start** turns the bar into "Rest 1:59" with **−15s**, **+15s** and **Skip**.
+- **The countdown.** **Start** fills the capsule, which then drains steadily to empty as the time runs out. It shows the time left ("1:59", read out as "Rest 1:59") with **−15s**, **+15s** and **Skip**. A full capsule is the rest length, or the longest time left if **+15s** goes past it. With reduced motion on, the fill steps once a second.
   - The time left never goes below 0:00.
   - Only one countdown runs at a time.
   - Another done set during a countdown shows "Set 3 done · Restart rest?" for 10 seconds, then the bar returns to the countdown.
