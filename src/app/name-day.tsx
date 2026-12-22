@@ -61,7 +61,7 @@ export default function NameDayScreen() {
         invalid={!!error}
         accessibilityLabel="Day name"
       />
-      {error ? <InlineError>{error}</InlineError> : null}
+      {error ? <InlineError underField>{error}</InlineError> : null}
       <View style={styles.buttonRow}>
         <Button label="Cancel" onPress={() => router.back()} style={{ flex: 1 }} />
         <Button label="Save" variant="primary" onPress={save} disabled={!canSave} style={{ flex: 1 }} />

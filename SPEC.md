@@ -79,7 +79,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - Tap a day row or an in-progress panel → opens Day detail (3.3) for that day.
 - Tap "New day" → opens Name Your Day (3.2) in create mode.
 
-**This week:** at the top of the screen, above the list of days, once any workout is completed, a panel "This week" shows Monday to Sunday as seven capsules with the weekday's letter and the date under each, and "2 workouts, last 28 Oct" beside the heading. A date with a completed workout is always completely filled, in the calendar's shade for it (section 7; the strongest one if it has several). Zero volume is an empty capsule with a thin blue outline. Today is outlined and future dates are faded. Tapping the panel opens the Calendar. A screen reader hears the number of workouts and the level of each date trained.
+**This week:** at the top of the screen, above the list of days, once any workout is completed, a panel "This week" shows Monday to Sunday as seven capsules with the weekday's letter and the date under each, and "2 workouts, last 28 Oct" beside the heading. A date with a completed workout is always completely filled, in the calendar's shade for it (section 7; the strongest one if it has several). Zero volume is an empty capsule with a thin blue outline. Today is outlined and future dates are faded. Tapping the panel opens the Calendar. A screen reader hears the number of workouts, the level of each date trained and today's date.
 
 **Empty state:** Until the first workout is finished, a "Getting started" panel lists four steps (name a day, add exercises, start a workout and log sets, finish it), each ticked from the real data, with "1 of 4 done". With no days, under it: "Common splits: Push day, Pull day, Leg day, Upper, Lower, Full body."
 
@@ -479,18 +479,18 @@ Each flow starts from a freshly opened app on the Workouts tab unless stated oth
 
 ### 4.1 Create a named day
 
-1. On Home (3.1), tap "+ New day".
+1. On Home (3.1), tap "New day".
 2. The "Name Your Day" modal opens with the keyboard showing.
 3. Type "Push Day".
 4. Tap "Save".
 5. The modal closes and Day detail opens for "Push Day".
 
-**Expected end state:** Day detail shows the header "Push Day", the status line "No workouts yet", the text "No exercises yet. Add your first exercise.", and the "+ Add exercise" and "Start workout" buttons. Going back to Home shows a row "Push Day — 0 exercises — No workouts yet". After force-closing and reopening the app, the row is still there.
+**Expected end state:** Day detail shows the header "Push Day", the summary "No workouts yet", the panel "No exercises yet", and the "Add exercise" and "Start workout" buttons. Going back to Home shows a row "Push Day — 0 exercises — No workouts yet". After force-closing and reopening the app, the row is still there.
 
 ### 4.2 Add a new exercise by typing its name
 
 1. On Home, tap "Push Day".
-2. On Day detail, tap "+ Add exercise".
+2. On Day detail, tap "Add exercise".
 3. Type "Bench press" and tap "Add".
 4. The modal closes; "Bench press" appears as the last row of the exercise list.
 5. Repeat steps 2–3 with "Triceps pushdown".
@@ -501,10 +501,10 @@ Each flow starts from a freshly opened app on the Workouts tab unless stated oth
 
 Precondition: "Push Day" contains "Bench press" and "Triceps pushdown" and no workout is in progress.
 
-1. On Day detail for "Push Day", tap "Start workout". The status line changes to "Workout in progress — started HH:MM" and the button changes to "Finish workout".
-2. Tap "Bench press". Exercise logging opens with "Variation: Bench press", "No history for this variation yet", and one empty row "Set 1".
+1. On Day detail for "Push Day", tap "Start workout". The summary panel turns blue with "In progress since HH:MM" and the button changes to "Finish workout".
+2. Tap "Bench press". Exercise logging opens with the variation "Bench press", "No history for this variation yet", and one empty row "Set 1".
 3. In Set 1, enter Reps 10, kg 60.
-4. Tap "+ Add set"; in Set 2 enter Reps 8, kg 60.
+4. Tap "Add set"; in Set 2 enter Reps 8, kg 60.
 5. On Set 2, tap "+ Intensifier" → "Drop set". An indented "Drop" row appears under Set 2. Enter Reps 6, kg 40.
 6. On Set 2, tap "+ Intensifier" → "Partial reps". An indented "Partials" row appears under the Drop row, showing "@ 60 kg". Enter Reps 4.
 7. On Set 1, tap "+ Intensifier" → "Superset" → choose "Triceps pushdown". An indented "Superset: Triceps pushdown" row appears under Set 1. Enter Reps 12, kg 25.
@@ -512,23 +512,23 @@ Precondition: "Push Day" contains "Bench press" and "Triceps pushdown" and no wo
 9. Tap "Triceps pushdown". Its logging screen shows a row "Superset with Bench press, Set 1" with Reps 12 and kg 25.
 10. Go back and tap "Finish workout". The banner "Workout saved" appears; the status line shows "Last workout: <today>"; the button reads "Start workout".
 
-**Expected end state:** The workout is completed with volume **1,860**, calculated as: Set 1 10 × 60 = 600; Set 2 8 × 60 = 480; Drop 6 × 40 = 240; Partials 4 × 60 (parent weight) = 240; Superset partner 12 × 25 = 300 → 600 + 480 + 240 + 240 + 300 = 1,860. The Calendar tab shows today's square at Level 4 (first workout counts as +100%), and tapping it shows "Push Day — Volume: 1,860 — First workout — counted as +100% — Level 4". Starting a new workout and opening "Bench press" shows "Last time (<today>): 10 × 60 kg, 8 × 60 kg". All values remain after a force-close and reopen, including if the app is closed between steps 3 and 10 (the in-progress workout and its rows reappear, and Day detail shows "Finish workout").
+**Expected end state:** The workout is completed with volume **1,860**, calculated as: Set 1 10 × 60 = 600; Set 2 8 × 60 = 480; Drop 6 × 40 = 240; Partials 4 × 60 (parent weight) = 240; Superset partner 12 × 25 = 300 → 600 + 480 + 240 + 240 + 300 = 1,860. The Calendar tab shows today's square at Level 4 (first workout counts as +100%), and tapping it shows "Push Day — Volume: 1,860 — First workout — counted as +100% — Level 4". Starting a new workout and opening "Bench press" shows "Last 10 × 60" and, once added, "Last 8 × 60" under Sets 1 and 2. All values remain after a force-close and reopen, including if the app is closed between steps 3 and 10 (the in-progress workout and its rows reappear, and Day detail shows "Finish workout").
 
 ### 4.4 Swap to a different variation mid-workout and create a new variation on the spot
 
 Precondition: "Arm Day" contains the exercise "Bicep curl", whose variations are "Seated dumbbell curl" (selected) and "Standing cable curl". No workout is in progress.
 
 1. On Day detail for "Arm Day", tap "Start workout", then tap "Bicep curl".
-2. Logging shows "Variation: Seated dumbbell curl". Enter Set 1: Reps 10, kg 12. Tap "+ Add set"; enter Set 2: Reps 10, kg 12.
+2. Logging shows "Seated dumbbell curl" under the header. Enter Set 1: Reps 10, kg 12. Tap "Add set"; enter Set 2: Reps 10, kg 12.
 3. The dumbbells are now taken. Tap "Swap". The swap screen lists "Seated dumbbell curl" (checked, "Last done …" or "Never done") and "Standing cable curl".
-4. Tap "Standing cable curl". Logging returns showing "Variation: Standing cable curl", the line "Also logged this workout: Seated dumbbell curl (2 sets)", and no set rows.
-5. Tap "+ Add set"; enter Set 1: Reps 12, kg 20.
+4. Tap "Standing cable curl". Logging returns showing the variation "Standing cable curl", the line "Also logged this workout: Seated dumbbell curl (2 sets)", and no set rows.
+5. Tap "Add set"; enter Set 1: Reps 12, kg 20.
 6. The cable machine is also busy and there is no other matching equipment. Tap "Swap", type "Resistance band curl" in the new-variation field, tap "Add".
-7. Logging returns showing "Variation: Resistance band curl", "No history for this variation yet", "Also logged this workout: Seated dumbbell curl (2 sets), Standing cable curl (1 set)", and no set rows.
-8. Tap "+ Add set"; enter Set 1: Reps 15, kg 5.
+7. Logging returns showing the variation "Resistance band curl", "No history for this variation yet", "Also logged this workout: Seated dumbbell curl (2 sets), Standing cable curl (1 set)", and no set rows.
+8. Tap "Add set"; enter Set 1: Reps 15, kg 5.
 9. Go back and tap "Finish workout".
 
-**Expected end state:** The completed workout holds 2 sets on "Seated dumbbell curl" (10 × 12, 10 × 12), 1 set on "Standing cable curl" (12 × 20) and 1 set on "Resistance band curl" (15 × 5); total volume (120 + 120) + 240 + 75 = 555. Opening the swap screen in a later workout lists all three variations with "Last done <today>". Starting a new workout and opening "Bicep curl" opens on "Resistance band curl" (the last selected) with "Last time (<today>): 15 × 5 kg"; swapping to "Seated dumbbell curl" shows "Last time (<today>): 10 × 12 kg, 10 × 12 kg". Everything remains after a restart.
+**Expected end state:** The completed workout holds 2 sets on "Seated dumbbell curl" (10 × 12, 10 × 12), 1 set on "Standing cable curl" (12 × 20) and 1 set on "Resistance band curl" (15 × 5); total volume (120 + 120) + 240 + 75 = 555. Opening the swap screen in a later workout lists all three variations with "Last done <today>". Starting a new workout and opening "Bicep curl" opens on "Resistance band curl" (the last selected) with "Last 15 × 5" under Set 1; swapping to "Seated dumbbell curl" shows "Last 10 × 12" under its sets. Everything remains after a restart.
 
 ### 4.5 Rename a day
 

@@ -84,7 +84,7 @@ export default function SwapVariationScreen() {
             invalid={!!fieldError}
             accessibilityLabel="New variation name"
           />
-          {fieldError ? <InlineError>{fieldError}</InlineError> : null}
+          {fieldError ? <InlineError underField>{fieldError}</InlineError> : null}
         </View>
         <Button label="Add" variant="primary" onPress={create} disabled={!canAdd} />
       </View>

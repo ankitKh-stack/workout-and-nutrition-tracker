@@ -135,7 +135,7 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
                   {draft.length}/{NOTE_MAX_LENGTH}
                 </Text>
               ) : null}
-              {error ? <InlineError>{error}</InlineError> : null}
+              {error ? <InlineError underField>{error}</InlineError> : null}
               <View style={styles.buttonRow}>
                 <Button label="Cancel" onPress={cancel} style={{ flex: 1 }} />
                 <Button label="Save" variant="primary" disabled={saving} onPress={save} style={{ flex: 1 }} />

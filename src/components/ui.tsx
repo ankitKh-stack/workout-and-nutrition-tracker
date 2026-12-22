@@ -185,7 +185,7 @@ export function DraggableRow({
   onPress?: () => void;
   lifted: boolean;
   first: boolean;
-} & Partial<DragHandlers>) {
+} & DragHandlers) {
   const { styles, colors } = useTheme();
   const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 } as const;
   const content = (
@@ -269,9 +269,10 @@ export function EmptyText({ children }: { children: ReactNode }) {
   return <Text style={styles.empty}>{children}</Text>;
 }
 
-export function InlineError({ children }: { children: ReactNode }) {
+/** `underField`: lined up with the text in the pill field above it. */
+export function InlineError({ children, underField }: { children: ReactNode; underField?: boolean }) {
   const { styles } = useTheme();
-  return <Text style={styles.inlineError}>{children}</Text>;
+  return <Text style={[styles.inlineError, underField && { paddingHorizontal: 18 }]}>{children}</Text>;
 }
 
 /** Pill toggle; the selected option is filled blue. */

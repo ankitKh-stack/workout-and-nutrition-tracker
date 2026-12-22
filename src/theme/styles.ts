@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { fonts, type Palette } from '@/theme/palette';
 
-// Type scale: 12 / 14 / 16 / 20 / 25 / 29. Weights 300, 400, 500 and 600 only.
+// Type scale: 12 / 14 / 16 / 20 / 25 / 29, with 11, 13 and 15 where the mockups use them. Weights 300, 400, 500 and 600 only.
 // Numbers ask for tabular figures so digits line up and do not jitter as they update.
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
@@ -92,8 +92,7 @@ export function makeStyles(c: Palette) {
 
     errorText: { fontFamily: fonts.regular, fontSize: 15, color: c.text, textAlign: 'center' },
     empty: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted, paddingVertical: 8 },
-    /** Indented to line up with the text in the pill field above it. */
-    inlineError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, paddingHorizontal: 18, color: c.negative },
+    inlineError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.negative },
     buttonRow: { flexDirection: 'row', gap: 8 },
 
     segmented: { flexDirection: 'row', backgroundColor: c.raised, borderRadius: 999, padding: 4, alignSelf: 'flex-start' },

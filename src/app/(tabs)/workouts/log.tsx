@@ -24,7 +24,7 @@ import {
 } from '@/data/repository';
 import { newlyDone, offersRest, type RowKind } from '@/domain/restTimer';
 import { confirmAsync } from '@/lib/dialogs';
-import { formatDateShort, formatNumber, formatWeight, plural, toDisplayWeight } from '@/lib/format';
+import { formatDateShort, formatNumber, formatWeight, plural, toDisplayWeight, type Unit } from '@/lib/format';
 import { useFocusData } from '@/lib/useFocusData';
 import { useRestTimer } from '@/lib/restTimer';
 import { drainWrites, enqueueWrite, requestFocus, takeFocusRequest } from '@/lib/writeQueue';
@@ -48,7 +48,7 @@ export default function LogScreen() {
   const opened = useRef(false);
   // Whether each set is done, as of the last time one of its fields was left. The screen doesn't reload on
   // each save, so this stands in for the stored values until they change.
-  const [left, setLeft] = useState<Record<string, { stored: string; done: boolean }>>({});
+  const [doneById, setDoneById] = useState<Record<string, { key: string; done: boolean }>>({});
 
   const { data, error, reload } = useFocusData(async () => {
     // Field edits save in the background; wait so the reload sees them.
@@ -63,10 +63,10 @@ export default function LogScreen() {
       d = await getLoggingData(db, workoutId, exerciseId);
     }
     setFocusId(takeFocusRequest());
-    const stored = new Set(d?.sets.map(storedValues));
-    setLeft((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => stored.has(v.stored))));
+    const keys = new Set(d?.sets.map((s) => valuesKeyOf(s, unit)));
+    setDoneById((all) => Object.fromEntries(Object.entries(all).filter(([, v]) => keys.has(v.key))));
     return d;
-  }, [db, workoutId, exerciseId]);
+  }, [db, workoutId, exerciseId, unit]);
 
   const rest = useRestTimer();
   const { cancelFor } = rest;
@@ -166,7 +166,7 @@ export default function LogScreen() {
     : 'No history for this variation yet';
 
   const isDone = (set: NormalSetRow) =>
-    left[set.setId]?.stored === storedValues(set) ? left[set.setId].done : newlyDone(false, 'normal', set.reps, set.weight);
+    doneById[set.setId]?.key === valuesKeyOf(set, unit) ? doneById[set.setId].done : newlyDone(false, 'normal', set.reps, set.weight);
   const nextSet = data.sets.find((s) => !isDone(s));
 
   const showWriteError = failedWrites.length > 0 || actionError;
@@ -263,7 +263,7 @@ export default function LogScreen() {
                 next={set === nextSet}
                 last={lastFor(set)}
                 focusId={focusId}
-                onLeave={(done) => setLeft((l) => ({ ...l, [set.setId]: { stored: storedValues(set), done } }))}
+                onLeave={(done) => setDoneById((all) => ({ ...all, [set.setId]: { key: valuesKeyOf(set, unit), done } }))}
                 onSaveError={onSaveError}
                 onAddIntensifier={() => router.push({ pathname: '/intensifier', params: { workoutId, setId: set.setId } })}
                 onRemove={() => onRemoveSet(set)}
@@ -346,8 +346,9 @@ function AddSetChooser({ onPick }: { onPick: (warmup: boolean) => void }) {
   );
 }
 
-/** What is stored for a set, to tell when it changed. */
-const storedValues = (set: NormalSetRow) => `${set.setId}:${set.reps}:${set.weight}`;
+/** Changes with the unit and with anything stored on the set or its rows; what was typed then gives way to the stored values. */
+const valuesKeyOf = (set: NormalSetRow, unit: Unit) =>
+  `${unit}:${set.setId}:${set.reps}:${set.weight}:${set.intensifiers.map((i) => `${i.reps}/${i.weight}`).join()}`;
 
 /** "W1" for a warm-up, "Set 1" for a working set. */
 const setName = (set: { warmup: boolean; number: number }) => (set.warmup ? `W${set.number}` : `Set ${set.number}`);
@@ -481,7 +482,7 @@ function SetBlock(props: SetBlockProps) {
   const { unit } = useSettings();
 
   // Everything typed starts again from the stored values when they or the unit change. The capsule itself stays, so its fill can move.
-  const valuesKey = `${unit}:${storedValues(set)}:${set.intensifiers.map((i) => `${i.reps}/${i.weight}`).join()}`;
+  const valuesKey = valuesKeyOf(set, unit);
   const fresh = {
     key: valuesKey,
     // Typing in the set hides "Use last": the screen doesn't reload on each save, so stored values can't tell.
@@ -511,7 +512,8 @@ function SetBlock(props: SetBlockProps) {
         trackColor={colors.surface}
         fillColor={set.warmup ? colors.warmup : colors.logged}
         radius={38}
-        style={{ flexDirection: 'row', alignItems: 'center', minHeight: next ? 76 : 66, paddingRight: 8 }}
+        // With large text "Use last" goes under the numbers.
+        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', minHeight: next ? 76 : 66, paddingRight: 8 }}
       >
         <Text
           style={[styles.rowTitle, styles.number, { minWidth: 58, textAlign: 'center' }]}
@@ -536,6 +538,7 @@ function SetBlock(props: SetBlockProps) {
               label="Use last"
               variant="primary"
               compact
+              style={{ marginLeft: 'auto', marginVertical: 8 }}
               accessibilityLabel={`Use last time's ${lastText} ${unit} for ${name}`}
               onPress={onFill}
             />
@@ -549,7 +552,7 @@ function SetBlock(props: SetBlockProps) {
       </FillCapsule>
       {errors.map((e) => (
         <View key={e} style={{ paddingTop: 5, paddingHorizontal: 4 }}>
-          <InlineError>{e}</InlineError>
+          <InlineError underField>{e}</InlineError>
         </View>
       ))}
       {set.intensifiers.length > 0 ? (
@@ -679,7 +682,7 @@ function SetInputs({
       <View style={{ width: '28%' }}>
         <SetField {...field('reps')} autoFocus={autoFocus} />
       </View>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, minWidth: 80 }}>
         <SetField {...field('weight')} onValueChange={onWeightChange} />
       </View>
       {children}

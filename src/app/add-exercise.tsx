@@ -56,7 +56,7 @@ export default function AddExerciseScreen() {
         invalid={!!error}
         accessibilityLabel="Exercise name"
       />
-      {error ? <InlineError>{error}</InlineError> : null}
+      {error ? <InlineError underField>{error}</InlineError> : null}
       <View style={styles.buttonRow}>
         <Button label="Cancel" onPress={() => router.back()} style={{ flex: 1 }} />
         <Button label={isRename ? 'Save' : 'Add'} variant="primary" onPress={add} disabled={!canAdd} style={{ flex: 1 }} />

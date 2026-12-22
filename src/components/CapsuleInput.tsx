@@ -64,8 +64,8 @@ export function CapsuleInput({ value, suffix, suffixColor, invalid, onFocus, onB
               top: 0,
               bottom: 0,
               left: 0,
-              // Room for the cursor after the last digit.
-              right: -12,
+              // Room for the cursor and the next digit, before the hidden text grows.
+              right: -24,
               padding: 0,
               includeFontPadding: false,
               textAlignVertical: 'center',

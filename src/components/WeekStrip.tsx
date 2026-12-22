@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { CalendarWorkout } from '@/data/repository';
 import { darkerLevel, type ShadeLevel } from '@/domain/progress';
-import { formatDateLong, formatDateShort, levelName, localDateString, plural } from '@/lib/format';
+import { formatDateLong, formatDateShort, formatDateWeekday, levelName, localDateString, plural } from '@/lib/format';
 import { fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
@@ -35,7 +35,7 @@ export function WeekStrip({ workouts }: { workouts: CalendarWorkout[] }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`This week: ${plural(count, 'workout')}. ${trained.length > 0 ? `${trained.join(', ')}. ` : ''}Open the calendar.`}
+      accessibilityLabel={`This week: ${plural(count, 'workout')}. ${trained.length > 0 ? `${trained.join(', ')}. ` : ''}Today is ${formatDateWeekday(today)}. Open the calendar.`}
       onPress={() => router.push('/calendar')}
       style={({ pressed }) => [styles.card, { gap: 12 }, pressed && styles.pressed]}
     >
