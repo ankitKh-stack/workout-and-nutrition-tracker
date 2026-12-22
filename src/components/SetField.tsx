@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CapsuleInput } from '@/components/CapsuleInput';
 import { updateSetField } from '@/data/repository';
 import { fromDisplayWeight, parseReps, parseWeight, toDisplayWeight } from '@/lib/format';
-import { enqueueWrite } from '@/lib/writeQueue';
+import { enqueueWrite, onDrain } from '@/lib/writeQueue';
 import { useSettings } from '@/theme/settings';
 
 const SAVE_DELAY_MS = 500;
@@ -59,10 +59,16 @@ export function SetField({ setId, field, initial, autoFocus, onValueChange, onEd
     write().catch(() => onSaveError(write));
   };
 
-  // Save anything still pending when the row goes away.
+  // Save anything still pending when the row goes away, or when a reload is about to read the stored values.
   const flushRef = useRef(flush);
   flushRef.current = flush;
-  useEffect(() => () => flushRef.current(), []);
+  useEffect(() => {
+    const stop = onDrain(() => flushRef.current());
+    return () => {
+      stop();
+      flushRef.current();
+    };
+  }, []);
 
   function onChangeText(t: string) {
     setText(t);

@@ -1,5 +1,5 @@
 // Field edits are saved in the background. Running them one at a time, in
-// order, means a reload that waits for drain() always sees the latest values.
+// order, means a reload that waits for drainWrites() always sees the latest values.
 
 let tail: Promise<unknown> = Promise.resolve();
 
@@ -9,7 +9,20 @@ export function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/** Fields that may hold a typed value still waiting out its save delay. */
+const flushes = new Set<() => void>();
+
+/** Registers a field's "save now", which must queue its write at once. Returns the way to unregister it. */
+export function onDrain(flush: () => void): () => void {
+  flushes.add(flush);
+  return () => {
+    flushes.delete(flush);
+  };
+}
+
+/** Saves what is typed but not saved yet, then waits for every write. */
 export function drainWrites(): Promise<unknown> {
+  flushes.forEach((flush) => flush());
   return tail;
 }
 
