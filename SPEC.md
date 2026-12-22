@@ -49,7 +49,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
 - The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
-- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title with a grey line under it (the weekday and date unless the screen gives its own).
+- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. Calendar, Nutrition and More still have a grey line under it until they are redesigned.
 - The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
@@ -65,22 +65,23 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **What the user sees:**
 - Screen title: "Workouts".
-- A vertical list, one row per day basket. A day with a workout in progress is listed first and highlighted with an outline in the data colour and the line "In progress · started 18:05" under its name, so the user can get back to it in one tap. The other days follow with the most recently changed day on top: any change inside a day (renaming it, adding or removing an exercise, swapping or creating a variation, starting or finishing a workout, adding, editing or removing a set or intensifier) moves it to the top. A newly created day also starts at the top.
-- **Reorder by dragging:** touch and hold a day row (about 0.3 s) to pick it up; it lifts slightly with an outline. Drag it up or down while the other rows slide out of the way, and let go to drop it. The new order is saved at once. Letting go without moving puts it back and opens nothing. A later change inside any day still moves that day to the top, and a day with a workout in progress stays first. Screen readers get "Move up" and "Move down" actions on each row instead.
-- Each row shows: the day's name (for example "Push Day"); a second line with the number of exercises ("4 exercises") and the date of the last completed workout of this day ("Last workout: 28 Oct 2026") or "No workouts yet".
-- A button at the bottom of the list (or top-right of the header): "+ New day".
+- Each day with a workout in progress comes first, in its own blue panel: "In progress since 18:05", the day's name, its number of exercises and a "Continue" button. The whole panel is one button, so Continue goes where tapping the day goes. If several are in progress, each gets a panel.
+- The other days share one panel, one row per day basket, with the most recently changed day on top: any change inside a day (renaming it, adding or removing an exercise, swapping or creating a variation, starting or finishing a workout, adding, editing or removing a set or intensifier) moves it to the top. A newly created day also starts at the top.
+- **Reorder by dragging:** touch and hold a day's row or blue panel (about 0.3 s) to pick it up; it lifts slightly with an outline. Drag it up or down while the other rows slide out of the way, and let go to drop it. The new order is saved at once. Letting go without moving puts it back and opens nothing. A later change inside any day still moves that day to the top, and days with a workout in progress stay first, so they are only reordered among themselves. Screen readers get "Move up" and "Move down" actions on each row instead.
+- Each row shows: the day's name (for example "Push Day"); a second line with the number of exercises and the date of the last completed workout of this day ("4 exercises, last Wed 28 Oct", with the year when it isn't this one) or "no workouts yet".
+- "New day" under the list: a blue text action, or the primary button when there are no days.
 
 **Fields and controls:**
-- Day rows (tappable).
-- "+ New day" button.
+- Day rows and in-progress panels (tappable).
+- "New day" button.
 
 **Actions:**
-- Tap a day row → opens Day detail (3.3) for that day.
-- Tap "+ New day" → opens Name Your Day (3.2) in create mode.
+- Tap a day row or an in-progress panel → opens Day detail (3.3) for that day.
+- Tap "New day" → opens Name Your Day (3.2) in create mode.
 
-**This week:** at the top of the screen, above the list of days, once any workout is completed, a card "This week" shows Monday to Sunday as seven squares in the calendar's shades, with "2 workouts · last 28 Oct" beside the heading. Tapping it opens the Calendar.
+**This week:** at the top of the screen, above the list of days, once any workout is completed, a panel "This week" shows Monday to Sunday as seven capsules with the weekday's letter and the date under each, and "2 workouts, last 28 Oct" beside the heading. A date with a completed workout is always completely filled, in the calendar's shade for it (section 7; the strongest one if it has several). Zero volume is an empty capsule with a thin blue outline. Today is outlined and future dates are faded. Tapping the panel opens the Calendar. A screen reader hears the number of workouts and the level of each date trained.
 
-**Empty state:** Until the first workout is finished, a "Getting started" card lists four steps (name a day, add exercises, start a workout and log sets, finish it), each ticked from the real data, with "1 of 4 done". Under it: "Common splits: Push day, Pull day, Leg day, Upper, Lower, Full body."
+**Empty state:** Until the first workout is finished, a "Getting started" panel lists four steps (name a day, add exercises, start a workout and log sets, finish it), each ticked from the real data, with "1 of 4 done". With no days, under it: "Common splits: Push day, Pull day, Leg day, Upper, Lower, Full body."
 
 **Error state:** If reading from storage fails, show "Could not load your days." with a "Try again" button that re-runs the read. (Reason: storage failure is rare but should never show a blank screen that looks like data loss.)
 

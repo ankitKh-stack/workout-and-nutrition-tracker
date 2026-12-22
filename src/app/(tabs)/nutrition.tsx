@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { Button, CardList, ErrorView, PageHeader } from '@/components/ui';
-import { WeekStrip } from '@/components/WeekStrip';
+import { WeekPicker } from '@/components/WeekStrip';
 import { getFoodLog, getTargets, type FoodLog, type Targets } from '@/data/repository';
 import { MEALS, targetProgress, type Meal, type Numbers } from '@/domain/nutrition';
 import { formatDayHeading, formatNumber, localDateString, parseLocalDate, whole } from '@/lib/format';
@@ -44,7 +44,7 @@ export default function NutritionScreen() {
     <View style={styles.screen}>
       <PageHeader title="Nutrition" subtitle={formatDayHeading(parseLocalDate(date))} />
       <ScrollView contentContainerStyle={styles.content}>
-        <WeekStrip selected={date} onSelect={setDate} />
+        <WeekPicker selected={date} onSelect={setDate} />
         {error ? (
           <ErrorView message="Could not load the food log." onRetry={reload} />
         ) : (

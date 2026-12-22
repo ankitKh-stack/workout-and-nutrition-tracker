@@ -1,6 +1,6 @@
 // Date, number and input helpers. Written by hand rather than with Intl so the
 // output is identical on Android, iOS and web.
-import type { ChangeResult } from '@/domain/progress';
+import type { ChangeResult, ShadeLevel } from '@/domain/progress';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -30,6 +30,13 @@ export function formatDateLong(s: string): string {
 export function formatDateShort(s: string): string {
   const d = parseLocalDate(s);
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+/** "Wed 28 Oct"; the year is added when it isn't this one. */
+export function formatDateWeekday(s: string): string {
+  const d = parseLocalDate(s);
+  const year = d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`;
+  return `${WEEKDAYS_LONG[d.getDay()].slice(0, 3)} ${formatDateShort(s)}${year}`;
 }
 
 const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -99,6 +106,9 @@ export function formatChange(r: ChangeResult): string {
       return `${formatPercent(r.percent)} vs ${formatDateShort(r.previousDate)}`;
   }
 }
+
+/** A calendar shade in words, for screen readers and the key. */
+export const levelName = (l: ShadeLevel) => (l === 'zero' ? 'Zero volume' : l === 'none' ? 'No workout' : `Level ${l}`);
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 

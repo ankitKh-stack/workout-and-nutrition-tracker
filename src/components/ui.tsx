@@ -7,7 +7,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useEnsureVisible } from '@/components/KeyboardAwareScroll';
 import type { DragHandlers } from '@/components/ReorderableList';
-import { formatDayHeading } from '@/lib/format';
 import { fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
@@ -67,7 +66,7 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
               styles.buttonText,
               variant === 'primary' && styles.buttonTextPrimary,
               variant === 'danger' && styles.buttonTextDanger,
-              variant === 'link' && styles.buttonTextLink,
+              variant === 'link' && [styles.buttonTextLink, !compact && { fontFamily: fonts.semibold }],
               variant === 'quiet' && { color: colors.muted, fontFamily: fonts.medium },
               compact && { fontSize: 14 },
             ]}
@@ -91,25 +90,16 @@ type ListRowProps = {
   right?: ReactNode;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-  /** Lifted for dragging: outlined so it stands out from the rows around it. */
-  lifted?: boolean;
-} & Partial<DragHandlers>;
+};
 
-export function ListRow({ title, subtitle, status, statusColor, onPress, right, disabled, style, lifted, ...drag }: ListRowProps) {
+export function ListRow({ title, subtitle, status, statusColor, onPress, right, disabled, style }: ListRowProps) {
   const { styles, colors } = useTheme();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
-      disabled={disabled || (!onPress && !drag.onLongPress)}
-      {...drag}
-      style={({ pressed }) => [
-        styles.row,
-        pressed && onPress && styles.pressed,
-        disabled && styles.buttonDisabled,
-        style,
-        lifted && { borderWidth: 1.5, borderColor: colors.text, opacity: 1 },
-      ]}
+      disabled={disabled || !onPress}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.buttonDisabled, style]}
     >
       <View style={styles.rowText}>
         <Text style={styles.rowTitle} numberOfLines={1}>
@@ -176,6 +166,60 @@ export function CardRow({
     >
       {content}
     </Pressable>
+  );
+}
+
+/** A row of a ReorderableList inside a CardList: it draws its own hairline, and lifts out of the panel while dragged. */
+export function DraggableRow({
+  title,
+  subtitle,
+  right,
+  onPress,
+  lifted,
+  first,
+  ...drag
+}: {
+  title: string;
+  subtitle: string;
+  right: ReactNode;
+  onPress?: () => void;
+  lifted: boolean;
+  first: boolean;
+} & Partial<DragHandlers>) {
+  const { styles, colors } = useTheme();
+  const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 } as const;
+  const content = (
+    <>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.rowTitle} numberOfLines={1}>
+          {title}
+        </Text>
+        <Text style={[styles.muted, styles.number]}>{subtitle}</Text>
+      </View>
+      {right}
+    </>
+  );
+  return (
+    <View style={!first && { borderTopWidth: 1, borderTopColor: lifted ? 'transparent' : colors.border }}>
+      {onPress ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={onPress}
+          {...drag}
+          style={({ pressed }) => [
+            layout,
+            // Wider than the panel's content, so the lifted outline doesn't touch the text.
+            { marginHorizontal: -12, paddingHorizontal: 12, borderRadius: 20 },
+            lifted ? { backgroundColor: colors.surface, boxShadow: `0 0 0 1.5px ${colors.text}` } : pressed && styles.pressed,
+          ]}
+        >
+          {content}
+        </Pressable>
+      ) : (
+        // A plain view, not a disabled button, which would mark the control inside it as disabled too.
+        <View style={layout}>{content}</View>
+      )}
+    </View>
   );
 }
 
@@ -267,7 +311,7 @@ export function Segmented<T extends string>({
   );
 }
 
-/** The screen's title (its h1) on tab root screens, with today's date in a grey line under it. */
+/** The screen's title (its h1) on tab root screens. */
 export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   const { styles } = useTheme();
   const insets = useSafeAreaInsets();
@@ -277,7 +321,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
         <Text role="heading" aria-level={1} style={styles.pageTitle}>
           {title}
         </Text>
-        <Text style={styles.pageSubtitle}>{subtitle ?? formatDayHeading(new Date())}</Text>
+        {subtitle ? <Text style={styles.pageSubtitle}>{subtitle}</Text> : null}
       </View>
       {right}
     </View>

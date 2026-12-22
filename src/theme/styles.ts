@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { fonts, type Palette } from '@/theme/palette';
 
-// Type scale: 12 / 14 / 16 / 20 / 29. Weights 300, 400, 500 and 600 only.
+// Type scale: 12 / 14 / 16 / 20 / 25 / 29. Weights 300, 400, 500 and 600 only.
 // Numbers ask for tabular figures so digits line up and do not jitter as they update.
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
@@ -21,6 +21,8 @@ export function makeStyles(c: Palette) {
     pageSubtitle: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },
     sectionTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8 },
     title: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, color: c.text },
+    /** The big line of a panel or a screen: a Day in progress, its volume, the variation being logged. */
+    panelTitle: { fontFamily: fonts.semibold, fontSize: 25, lineHeight: 32, letterSpacing: -0.6, color: c.text },
     body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.text },
     bodyStrong: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: c.text },
     muted: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },

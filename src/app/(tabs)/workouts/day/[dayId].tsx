@@ -6,7 +6,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ReorderableList } from '@/components/ReorderableList';
 import { RestTimerBar } from '@/components/RestTimerBar';
-import { Button, Chevron, EmptyText, ErrorView, InlineError, ListRow } from '@/components/ui';
+import { Button, CardList, Chevron, DraggableRow, EmptyText, ErrorView, InlineError } from '@/components/ui';
 import {
   countWorkoutSets,
   deleteDay,
@@ -338,44 +338,50 @@ export default function DayDetailScreen() {
             <Text style={styles.muted}>Add the exercises you do on {day.name}, for example Bench press or Incline dumbbell press.</Text>
           </View>
         ) : null}
-        <ReorderableList
-          items={day.exercises}
-          keyOf={(e) => e.id}
-          disabled={mode !== null}
-          onDragChange={setDragging}
-          onReorder={(ids) => reorderExercises(db, ids).then(reload, () => {
-            setActionError('Could not save the new order. Try again.');
-            reload();
-          })}
-          renderItem={(e, drag) => {
-            const parts: string[] = [];
-            if (e.variationName.trim().toLowerCase() !== e.name.trim().toLowerCase()) parts.push(e.variationName);
-            if (day.workout) parts.push(`${plural(e.loggedSetCount, 'set')} logged`);
-            else parts.push('Tap to see past sets');
-            return (
-              <ListRow
-                {...(mode ? {} : drag.handlers)}
-                lifted={drag.active}
-                title={e.name}
-                subtitle={parts.join(' · ')}
-                onPress={mode ? undefined : () => onExercisePress(e.id)}
-                right={
-                  mode === 'remove' ? (
-                    <Button label="Remove" variant="danger" compact onPress={() => onRemoveExercise(e.id, e.name)} />
-                  ) : mode === 'rename' ? (
-                    <Button
-                      label="Rename"
-                      compact
-                      onPress={() => router.push({ pathname: '/add-exercise', params: { dayId, exerciseId: e.id } })}
-                    />
-                  ) : (
-                    <Chevron />
-                  )
-                }
-              />
-            );
-          }}
-        />
+        {day.exercises.length > 0 ? (
+          <CardList>
+            <ReorderableList
+              items={day.exercises}
+              gap={0}
+              keyOf={(e) => e.id}
+              disabled={mode !== null}
+              onDragChange={setDragging}
+              onReorder={(ids) => reorderExercises(db, ids).then(reload, () => {
+                setActionError('Could not save the new order. Try again.');
+                reload();
+              })}
+              renderItem={(e, drag) => {
+                const parts: string[] = [];
+                if (e.variationName.trim().toLowerCase() !== e.name.trim().toLowerCase()) parts.push(e.variationName);
+                if (day.workout) parts.push(`${plural(e.loggedSetCount, 'set')} logged`);
+                else parts.push('Tap to see past sets');
+                return (
+                  <DraggableRow
+                    {...drag.handlers}
+                    lifted={drag.active}
+                    first={drag.index === 0}
+                    title={e.name}
+                    subtitle={parts.join(', ')}
+                    onPress={mode ? undefined : () => onExercisePress(e.id)}
+                    right={
+                      mode === 'remove' ? (
+                        <Button label="Remove" variant="danger" compact onPress={() => onRemoveExercise(e.id, e.name)} />
+                      ) : mode === 'rename' ? (
+                        <Button
+                          label="Rename"
+                          compact
+                          onPress={() => router.push({ pathname: '/add-exercise', params: { dayId, exerciseId: e.id } })}
+                        />
+                      ) : (
+                        <Chevron />
+                      )
+                    }
+                  />
+                );
+              }}
+            />
+          </CardList>
+        ) : null}
         {!mode ? (
           <Button
             label="Add exercise"

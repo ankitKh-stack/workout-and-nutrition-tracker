@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, View, type AccessibilityActionEvent, type AccessibilityActionInfo } from 'react-native';
 
-/** Spread onto the row's Pressable (ListRow accepts all of these). */
+/** Spread onto the row's Pressable (DraggableRow accepts all of these). */
 export type DragHandlers = {
   onLongPress: () => void;
   onPressOut: () => void;
@@ -14,7 +14,7 @@ export type DragHandlers = {
 type Props<T> = {
   items: T[];
   keyOf: (item: T) => string;
-  renderItem: (item: T, drag: { handlers: DragHandlers; active: boolean }) => ReactNode;
+  renderItem: (item: T, drag: { handlers: DragHandlers; active: boolean; index: number }) => ReactNode;
   /** Called with every key in the new order after a move. */
   onReorder: (keys: string[]) => void;
   /** True while a row is being dragged; the screen turns off scrolling meanwhile. */
@@ -180,7 +180,7 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
               transform: [{ translateY: isActive ? dy : offsetOf(key) }, { scale: isActive ? 1.02 : 1 }],
             }}
           >
-            {renderItem(byKey.get(key)!, { handlers: handlersFor(key, index), active: isActive })}
+            {renderItem(byKey.get(key)!, { handlers: handlersFor(key, index), active: isActive, index })}
           </Animated.View>
         );
       })}

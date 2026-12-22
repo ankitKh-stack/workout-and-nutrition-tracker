@@ -10,6 +10,7 @@ import {
   formatChange,
   formatDateLong,
   formatWeight,
+  levelName,
   localDateString,
   monthLong,
   parseLocalDate,
@@ -20,8 +21,6 @@ import { useSettings, useTheme } from '@/theme/settings';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 const LEGEND: ShadeLevel[] = ['none', 'zero', 1, 2, 3, 4];
-
-const levelName = (l: ShadeLevel) => (l === 'zero' ? 'Zero volume' : l === 'none' ? 'No workout' : `Level ${l}`);
 
 const firstOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
