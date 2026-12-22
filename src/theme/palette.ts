@@ -134,7 +134,6 @@ export const palettes: Record<ThemeName, Palette> = {
 /** Text colour that stays readable (4.5:1) on a calendar shade. */
 export function onShade(level: ShadeLevel, theme: ThemeName): string {
   const c = palettes[theme];
-  if (level === 'none') return c.muted;
   return level === 3 || level === 4 ? c.onPrimary : c.text;
 }
 

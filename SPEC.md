@@ -2,13 +2,13 @@
 
 This document is the complete brief for building the first working prototype. It is written for Claude Code (an AI coding agent) and for a human developer with basic React Native knowledge. Each feature starts with a short plain-language **Summary** that explains the intent, followed by **Technical** detail (data, state, storage) for the builder. Where a rule exists, the reason for it is given, so that edge cases not covered here can be resolved in the spirit of the rule.
 
-The prototype is finished when a person can: create and name a day, add exercises, log a workout with sets, reps and weight, use each of the three intensifiers, swap to a different variation mid-workout (including creating a new one on the spot), see the GitHub-style calendar update, and force-close and reopen the app with all of that data still present.
+The prototype is finished when a person can: create and name a day, add exercises, log a workout with sets, reps and weight, use each of the three intensifiers, swap to a different variation mid-workout (including creating a new one on the spot), see the calendar update, and force-close and reopen the app with all of that data still present.
 
 ---
 
 ## 1. Overview
 
-Workout and Nutrition Tracker is a phone app (Android and iPhone) for people who lift weights and want a simple, private log of their training. The user groups exercises into named "days" (for example "Push Day"), logs the sets, reps and weight they lift in each workout, marks harder techniques such as drop sets, partial reps and supersets, and swaps between variations of an exercise when the gym is busy or equipment is missing. A GitHub-style calendar shows each workout as a shaded square, darker when the workout's total lifted volume grew more compared with the previous workout of the same day. All data stays on the phone. The Nutrition tab logs the food eaten each day into four meals (3.9).
+Workout and Nutrition Tracker is a phone app (Android and iPhone) for people who lift weights and want a simple, private log of their training. The user groups exercises into named "days" (for example "Push Day"), logs the sets, reps and weight they lift in each workout, marks harder techniques such as drop sets, partial reps and supersets, and swaps between variations of an exercise when the gym is busy or equipment is missing. A calendar fills each date trained in blue, stronger when the workout's total lifted volume grew more compared with the previous workout of the same day. All data stays on the phone. The Nutrition tab logs the food eaten each day into four meals (3.9).
 
 ---
 
@@ -49,7 +49,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
 - The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
-- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. Calendar, Nutrition and More still have a grey line under it until they are redesigned.
+- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. Nutrition and More still have a grey line under it until they are redesigned.
 - The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
@@ -140,14 +140,14 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - Tap "Add exercise" → opens Add exercise (3.4). Allowed with or without a workout in progress.
 - Tap "Start workout" → creates an in-progress workout for this day dated today; the status line and button update immediately.
 - **Resume:** when the day's last workout was finished within the last 30 minutes and none is in progress, a "Resume workout finished 18:05" button appears above "Start workout". It puts that workout back in progress with all its sets, as if Finish had not been tapped. If the 30 minutes run out while the screen is open, tapping it shows "This workout ended more than 30 minutes ago, so it can no longer be resumed." and the button disappears.
-- **Auto-end:** a workout in progress with no activity (a set or intensifier added, edited or removed, a variation swapped, or the workout resumed) for over an hour is ended automatically the next time any screen loads, including when the app comes back to the foreground. It is saved as finished at its last activity, so it is already past the resume window. A workout with nothing typed into any set is discarded instead of being saved with zero volume. (Reason: nothing runs in the background while the app is closed, so the check happens on the next read; an accidentally started workout should not leave a zero square on the calendar.) "Finish workout" also checks first: if the workout has already ended this way, nothing is changed and the screen shows "This workout already ended on its own after an hour with no activity."
+- **Auto-end:** a workout in progress with no activity (a set or intensifier added, edited or removed, a variation swapped, or the workout resumed) for over an hour is ended automatically the next time any screen loads, including when the app comes back to the foreground. It is saved as finished at its last activity, so it is already past the resume window. A workout with nothing typed into any set is discarded instead of being saved with zero volume. (Reason: nothing runs in the background while the app is closed, so the check happens on the next read; an accidentally started workout should not leave a zero-volume date on the calendar.) "Finish workout" also checks first: if the workout has already ended this way, nothing is changed and the screen shows "This workout already ended on its own after an hour with no activity."
 - **Rest timer:** a running rest countdown for this day (3.5) shows as a draining capsule under the Start/Finish button, just above the tab bar. Finishing the workout clears it and cancels its alert.
 - **Personal records:** after a successful Finish, a card at the top lists the sets that beat last time: "🏆 2 PRs this workout", then one line per set, "Bench Set 2 · 8 × 70 kg (was 5 × 70)". A set is a PR when its reps × weight is higher than the same set number's on the same variation in the last completed workout that had that variation (the set the "Last" line shows while logging, 3.5). A tie is not a PR; drop, partial and superset rows don't count; a set with no set at that number last time, or with an empty value on either side, can't be one. No PRs means no card. × closes it, and it is gone after leaving the screen, starting or resuming.
 - Tap an exercise row while a workout is in progress → opens Exercise logging (3.5) for that exercise.
 - Tap an exercise row while no workout is in progress → opens Exercise history (3.11), read-only. No workout is started and nothing is written. (Reason: the user often wants to check what they lifted last time without starting a workout; workouts start only from the "Start workout" button.)
 - Tap "Finish workout":
   - If at least one set row exists in this workout: mark the workout completed and show a confirmation banner at the top of the screen for 3 seconds: "Workout saved". The button returns to "Start workout".
-  - If no set rows exist: show a dialog "No sets were logged. Save this as a workout with zero volume?" with "Save" and "Cancel". Save completes the workout (it will show on the calendar in the faintest shade); Cancel leaves it in progress.
+  - If no set rows exist: show a dialog "No sets were logged. Save this as a workout with zero volume?" with "Save" and "Cancel". Save completes the workout (it will show on the calendar as an outlined empty capsule); Cancel leaves it in progress.
 - "⋯" → "Rename day" → opens Name Your Day (3.2) in rename mode.
 - "⋯" → "Rename exercises" → each exercise row shows a "Rename" button instead of the "›" arrow, with "Renaming keeps all the sets logged on that exercise." and a "Done" button above the list. "Rename" opens the Add exercise modal (3.4) titled "Rename Exercise", filled with the current name, with "Save" instead of "Add". Names follow the same rules as adding (duplicates in the day are blocked with "This day already has an exercise called 'Dips'."). The exercise keeps its id, so its history stays linked; its variation with the old name (the one created with it) is renamed too, unless another variation already has the new name. Disabled when the day has no exercises.
 - "⋯" → "Remove exercises" → each exercise row shows a red "Remove" button instead of the "›" arrow, and a "Done" button appears above the list. Tapping "Remove" shows: "Remove 'Bench press'? This permanently removes 1 variation and 6 logged sets (including past workouts, so their volume and calendar shade will change). This cannot be undone." Remove deletes the exercise; Cancel closes the dialog. "Done" returns the rows to normal. The menu item is disabled when the day has no exercises.
@@ -357,36 +357,38 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.8 Calendar
 
-**Summary:** One month at a time, laid out as a normal month calendar, with each day drawn as a GitHub-style shaded square. A date with a completed workout is shaded; the bigger the increase in that workout's volume compared with the previous workout of the same day, the stronger the shade. Arrow buttons move between months, and tapping a day shows its details.
+**Summary:** One month at a time, laid out as a normal month calendar, with each date drawn as a capsule in the same blues as the Workouts week. A date with a completed workout is always completely filled; the bigger the increase in that workout's volume compared with the previous workout of the same day, the stronger the shade. Arrow buttons move between months, and tapping a date shows its workouts.
 
 **What the user sees:**
 - Title: "Calendar".
-- A month header: "‹" button, the month and year ("October 2026") with the number of days that have a workout underneath ("3 workout days" or "No workouts"), and a "›" button.
-- Weekday labels M T W T F S S (Monday first), then the month's days as rounded squares in rows of seven, each showing its day number. Days before the 1st and after the last day of the month are blank. Today's number is bold.
-- Days after today are shown faded, with no shade, and cannot be tapped.
+- One panel with the month, and a second one below it for the tapped date.
+- A month header: "‹" button, the month and year ("October 2026") with the number of days trained and the month's volume underneath ("3 workout days, 12,400 kg total" or "No workouts"), and a "›" button.
+- Weekday labels M T W T F S S (Monday first), then the month's dates as capsules in rows of seven, each showing its day number and completely filled in its shade (section 7). Zero volume is an empty capsule with a thin blue outline. Days before the 1st and after the last day of the month are blank. Today's number is bold.
+- Dates after today are faded, with no shade, and cannot be tapped. Their numbers may fall below the 4.5:1 contrast rule (an agreed exemption).
 - The app opens on the current month.
-- A legend under the grid: "Less" followed by the six shade squares in order (no workout, zero volume, level 1–4) followed by "More".
-- A detail area under the legend, initially showing "Tap a square to see that day."
+- A key under the grid: "Less", then the six shades in order as small capsules (no workout, zero volume, level 1–4), then "More".
+- The panel below initially shows "Tap a date to see its workouts."
+- A screen reader hears each date with its weekday, whether it is today, its level ("Level 3", "Zero volume" or "No workout") and whether it is selected.
 
 **Fields and controls:**
-- Each day square up to today is tappable.
+- Each date up to today is tappable.
 - "‹" (Previous month) and "›" (Next month).
 
 **Actions:**
-- Tap a square with a completed workout → the detail area shows, for each completed workout on that date (newest first): the day basket's current name, total volume (for example "Volume: 4,250"), the change versus the previous workout of the same day ("+18% vs 21 Oct", "First workout — counted as +100%", "Zero volume", or "−12% vs 21 Oct"), and the shade level name ("Level 1"…"Level 4" or "Zero volume").
-- Tap a square with no workout → the detail area shows the date and "No workout logged".
-- The selected square is outlined.
+- Tap a date with a completed workout → the panel shows the date ("Mon 14 Dec") and, for each completed workout on it (newest first): a small capsule in its shade, the day basket's current name, the change versus the previous workout of the same day ("Up 18% on 21 Oct", "Down 12% on 21 Oct", "About the same as 21 Oct" when it rounds to 0%, "First workout, counted as +100%" or "Zero volume") and its total volume.
+- Tap a date with no workout → the panel shows the date and "No workout logged".
+- The selected date has a ring around it.
 - "‹" → shows the previous month and clears the selection. Disabled in the month of the first completed workout (or the current month when there are none).
 - "›" → shows the next month and clears the selection. Disabled in the current month.
 
-**Empty state:** No completed workouts at all: the current month is shown with every square in the "no workout" shade, both arrows are disabled, and the detail area reads "No workouts logged yet. Finish a workout to see it here."
+**Empty state:** No completed workouts at all: the current month is shown with every capsule empty, both arrows are disabled, and the panel reads "No workouts logged yet. Finish a workout to see it here."
 
 **Error state:** Storage read fails: "Could not load the calendar." with "Try again".
 
 **Technical:**
-- On focus, load all `Workout` records with `status = completed`, compute each one's percentage change and shade level using sections 5.7–5.8 and 7, and group them by `date`. The grid redraws every time the Calendar tab gains focus, so a workout finished on Day detail is visible as soon as the user opens the Calendar tab, and a deleted day's squares disappear the same way.
+- On focus, load all `Workout` records with `status = completed`, compute each one's percentage change and shade level using sections 5.7–5.8 and 7, and group them by `date`. The grid redraws every time the Calendar tab gains focus, so a workout finished on Day detail is visible as soon as the user opens the Calendar tab, and a deleted day's shades disappear the same way.
 - Percentage changes are computed on read rather than stored. (Reason: deleting a day removes workouts, and computing on read guarantees the remaining shades are always consistent with the data that exists.)
-- When one date has more than one completed workout, the square uses the darkest shade among them (see section 9).
+- When one date has more than one completed workout, the date uses the strongest shade among them (see section 9).
 
 ---
 
@@ -462,7 +464,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **What the user sees:**
 - Header "History" with a back arrow to More.
-- Up to the 50 most recent completed workouts. Each row shows the day's name, "28 Oct 2026 · 18:05 · 1,860 kg", the change versus the previous workout of the same day ("+18% vs 21 Oct", in the data hue for growth and grey for a drop or zero), and a small square in that workout's calendar shade.
+- Up to the 50 most recent completed workouts. Each row shows the day's name, "28 Oct 2026 · 18:05 · 1,860 kg", the change versus the previous workout of the same day ("Up 18% on 21 Oct", in the data hue for growth and grey for a drop or zero), and a small square in that workout's calendar shade.
 - Tapping a row opens the past workout: its date with start and finish time, its volume and change, then one card per exercise variation with each set and its intensifier rows, shown as in Exercise history (3.11). Superset partner rows appear under the set they were paired with.
 
 **Empty state:** "No workouts yet. Finish a workout and it shows up here."
@@ -512,7 +514,7 @@ Precondition: "Push Day" contains "Bench press" and "Triceps pushdown" and no wo
 9. Tap "Triceps pushdown". Its logging screen shows a capsule "Superset with Bench press, Set 1" with Reps 12 and kg 25.
 10. Go back and tap "Finish workout". The banner "Workout saved" appears; the status line shows "Last workout: <today>"; the button reads "Start workout".
 
-**Expected end state:** The workout is completed with volume **1,860**, calculated as: Set 1 10 × 60 = 600; Set 2 8 × 60 = 480; Drop 6 × 40 = 240; Partials 4 × 60 (parent weight) = 240; Superset partner 12 × 25 = 300 → 600 + 480 + 240 + 240 + 300 = 1,860. The Calendar tab shows today's square at Level 4 (first workout counts as +100%), and tapping it shows "Push Day — Volume: 1,860 — First workout — counted as +100% — Level 4". Starting a new workout and opening "Bench press" shows "Last 10 × 60" and, once added, "Last 8 × 60" under Sets 1 and 2. All values remain after a force-close and reopen, including if the app is closed between steps 3 and 10 (the in-progress workout and its rows reappear, and Day detail shows "Finish workout").
+**Expected end state:** The workout is completed with volume **1,860**, calculated as: Set 1 10 × 60 = 600; Set 2 8 × 60 = 480; Drop 6 × 40 = 240; Partials 4 × 60 (parent weight) = 240; Superset partner 12 × 25 = 300 → 600 + 480 + 240 + 240 + 300 = 1,860. The Calendar tab shows today at Level 4 (first workout counts as +100%), and tapping it shows "Push Day", "First workout, counted as +100%" and "1,860 kg". Starting a new workout and opening "Bench press" shows "Last 10 × 60" and, once added, "Last 8 × 60" under Sets 1 and 2. All values remain after a force-close and reopen, including if the app is closed between steps 3 and 10 (the in-progress workout and its rows reappear, and Day detail shows "Finish workout").
 
 ### 4.4 Swap to a different variation mid-workout and create a new variation on the spot
 
@@ -538,7 +540,7 @@ Precondition: "Push Day" exists and has at least one completed workout.
 2. The "Rename Day" modal opens with "Push Day" in the field.
 3. Replace the text with "Chest & Shoulders" and tap "Save".
 
-**Expected end state:** Day detail's header reads "Chest & Shoulders"; its exercises and "Last workout" date are unchanged. Home lists "Chest & Shoulders" in the same position. On the Calendar, the existing squares keep the same shades, and tapping one shows "Chest & Shoulders" as the day name. Starting a new workout and opening an exercise still shows its "Last time" sets from before the rename. All of this remains after a restart.
+**Expected end state:** Day detail's header reads "Chest & Shoulders"; its exercises and "Last workout" date are unchanged. Home lists "Chest & Shoulders" in the same position. On the Calendar, the dates keep the same shades, and tapping one shows "Chest & Shoulders" as the day name. Starting a new workout and opening an exercise still shows its "Last time" sets from before the rename. All of this remains after a restart.
 
 ### 4.6 Delete a day
 
@@ -548,25 +550,25 @@ Precondition: "Leg Day" exists with 2 exercises and 3 completed workouts, and "P
 2. The dialog reads "Delete 'Leg Day'? This permanently removes its 2 exercises and 3 logged workouts. This cannot be undone."
 3. Tap "Delete".
 
-**Expected end state:** The app returns to Home, where "Leg Day" no longer appears and "Push Day" is unchanged. On the Calendar, squares that held only Leg Day workouts now show the "no workout" shade; squares with Push Day workouts keep their previous shades (Push Day's percentages compare only against Push Day workouts, so they are unaffected). Creating a new day called "Leg Day" starts with no exercises and "No workouts yet". After a restart, none of the deleted data reappears. If step 3 is replaced by "Cancel", nothing changes.
+**Expected end state:** The app returns to Home, where "Leg Day" no longer appears and "Push Day" is unchanged. On the Calendar, dates that held only Leg Day workouts are now empty; dates with Push Day workouts keep their previous shades (Push Day's percentages compare only against Push Day workouts, so they are unaffected). Creating a new day called "Leg Day" starts with no exercises and "No workouts yet". After a restart, none of the deleted data reappears. If step 3 is replaced by "Cancel", nothing changes.
 
 ### 4.7 Open the calendar and read a day's shade
 
 Precondition: "Push Day" has three completed workouts: 14 Oct volume 1,000; 21 Oct volume 1,200; 28 Oct volume 2,500. Also, on 30 Oct a "Push Day" workout was finished with no values entered (volume 0).
 
 1. Tap the "Calendar" tab.
-2. The calendar shows October 2026 ("4 workout days"); the squares for 14, 21, 28 and 30 Oct are shaded. Tapping "‹" shows September 2026 only if a workout exists in or before September; here it is disabled.
-3. Tap the 14 Oct square.
-4. Tap the 21 Oct square.
-5. Tap the 28 Oct square.
-6. Tap the 30 Oct square.
+2. The calendar shows October 2026 ("4 workout days, 4,700 kg total"); 14, 21 and 28 Oct are filled and 30 Oct is outlined. Tapping "‹" shows September 2026 only if a workout exists in or before September; here it is disabled.
+3. Tap 14 Oct.
+4. Tap 21 Oct.
+5. Tap 28 Oct.
+6. Tap 30 Oct.
 
 **Expected end state:**
-- 14 Oct: "Push Day — Volume: 1,000 — First workout — counted as +100% — Level 4"; darkest shade.
-- 21 Oct: "Volume: 1,200 — +20% vs 14 Oct — Level 1"; lightest non-zero shade.
-- 28 Oct: "Volume: 2,500 — +108% vs 21 Oct — Level 4"; darkest shade. (2,500 − 1,200 = 1,300; 1,300 ÷ 1,200 × 100 = 108.3%.)
-- 30 Oct: "Volume: 0 — Zero volume"; faintest shade, lighter than Level 1 but visibly different from the "no workout" shade.
-- Each tapped square is outlined, and the shades match the legend order.
+- 14 Oct: "First workout, counted as +100%", 1,000 kg; Level 4, the darkest shade.
+- 21 Oct: "Up 20% on 14 Oct", 1,200 kg; Level 1, the lightest shade.
+- 28 Oct: "Up 108% on 21 Oct", 2,500 kg; Level 4, the darkest shade. (2,500 − 1,200 = 1,300; 1,300 ÷ 1,200 × 100 = 108.3%.)
+- 30 Oct: "Zero volume", 0 kg; an empty capsule with a thin blue outline.
+- Each tapped date is ringed, and the shades match the order of the key.
 
 ---
 
@@ -605,7 +607,7 @@ Deleting an Exercise (3.3 "Remove exercises") deletes, in one transaction: inten
 ### 5.4 Workout (workout log)
 
 - `dayId` — the DayBasket this workout was for.
-- `date` — local calendar date (`YYYY-MM-DD`) of `startedAt`; this is the calendar square it appears on, even if it is finished after midnight.
+- `date` — local calendar date (`YYYY-MM-DD`) of `startedAt`; this is the calendar date it appears on, even if it is finished after midnight.
 - `startedAt`, `finishedAt` — timestamps; `finishedAt` is empty while in progress.
 - `status` — `in_progress` or `completed`. At most one `in_progress` workout per DayBasket. A `completed` workout can go back to `in_progress` within 30 minutes of `finishedAt` (Resume, 3.3).
 - `selectedVariations` — a map of `exerciseId → variationId` recording which variation is currently selected for each exercise in this workout, so the logging screen restores the right variation after a restart.
@@ -704,24 +706,25 @@ Relation: settings are global to the app and link to no other record. Added in s
 
 ## 7. Calendar shading
 
-**Summary:** Each completed workout gets one of five shade levels from its percentage change versus the previous workout of the same day. Bigger increases are darker. The first workout of a day counts as +100% (darkest), and a zero-volume workout gets the faintest shade. Dates with no workout show a neutral empty square.
+**Summary:** Each completed workout gets one of five shade levels from its percentage change versus the previous workout of the same day. Bigger increases are darker. The first workout of a day counts as +100% (darkest), and a zero-volume workout is an outlined empty capsule. Dates with no workout are plain empty capsules.
 
 **Technical — the rule:** compute the result for the workout using section 5.8, then choose the level from this table, checking rows from top to bottom and using the first that matches. `p` is the unrounded percentage change.
 
 | Level | Condition | Shade |
 |---|---|---|
-| No workout | No completed workout on this date | Neutral empty square (not part of the progress scale) |
-| Zero volume | Workout volume is 0 | Faintest shade of the progress colour |
+| No workout | No completed workout on this date | Empty capsule (not part of the progress scale) |
+| Zero volume | Workout volume is 0 | Empty capsule with a thin blue outline |
 | Level 1 | `p < 25` (this includes any decrease, that is negative `p`) | Light |
 | Level 2 | `25 ≤ p < 50` | Medium |
 | Level 3 | `50 ≤ p < 100` | Dark |
 | Level 4 | `p ≥ 100` (includes the first workout of a day, counted as 100) | Darkest |
 
 **Rules for drawing:**
-- Use one progress colour in five steps from faintest (zero volume) to darkest (Level 4), plus a separate neutral colour for "no workout". The exact colour values are left to the builder; the only requirements are that each of the six shades is visibly different from its neighbours and that they get darker in the order of the table.
-- In the dark theme the scale runs from dim to bright blue instead (the brightest square is Level 4), because "more intense" reads as brighter on a dark background. The level order and bands are unchanged.
+- The Calendar, its key and the Workouts week (3.1) draw the shades the same way. A date with a workout is always completely filled; only the shade shows progress.
+- Use one progress colour in four steps from lightest (Level 1) to darkest (Level 4), plus a separate neutral colour for an empty capsule. Zero volume is told apart by its outline. Each shade is visibly different from its neighbours, and the number on it keeps 4.5:1 contrast.
+- In the dark theme the scale runs from dim to bright blue instead (the brightest is Level 4), because "more intense" reads as brighter on a dark background. The level order and bands are unchanged.
 - Band edges are exact: 24.9% is Level 1, 25% is Level 2, 49.9% is Level 2, 50% is Level 3, 99.9% is Level 3, 100% is Level 4.
-- If one date has several completed workouts, the square shows the darkest level among them, and the detail area lists each one (see section 9).
+- If one date has several completed workouts, the date shows the strongest level among them, and the panel lists each one (see section 9).
 - Shades are recomputed every time the Calendar gains focus, so finishing, renaming or deleting is reflected the next time the Calendar is shown.
 
 ---
@@ -758,7 +761,7 @@ The brief left the points below undecided. The provisional defaults were reviewe
 2. A decrease in volume is shaded as **Level 1**, together with increases under 25%.
 3. When the previous workout had zero volume and the current one has volume, the change counts as **100%**.
 4. Partial reps **count toward volume**, using the parent set's weight.
-5. When two or more workouts are completed on the same date, the square shows the **darkest** of their levels, and the detail area lists each one.
+5. When two or more workouts are completed on the same date, the date shows the **strongest** of their levels, and the panel lists each one.
 6. Bodyweight exercises logged with no weight contribute **0** to volume (weight × reps); no special handling.
 7. ~~Weight is labelled kg with no conversion.~~ Superseded: weight is shown in **kg or lb**, chosen on the More tab, and stored in kg (3.10).
 8. Completed workouts are **read-only**; their sets cannot be edited or deleted, and a completed workout cannot be deleted on its own (only by deleting its day). The one exception is **Resume** within 30 minutes of finishing (3.3), which puts the workout back in progress.

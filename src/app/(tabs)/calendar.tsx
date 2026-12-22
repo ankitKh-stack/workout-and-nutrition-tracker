@@ -5,15 +5,16 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { ErrorView, PageHeader } from '@/components/ui';
 import { getCalendarWorkouts, type CalendarWorkout } from '@/data/repository';
-import { darkerLevel, isGrowth, type ShadeLevel } from '@/domain/progress';
+import { darkerLevel, type ShadeLevel } from '@/domain/progress';
 import {
   formatChange,
-  formatDateLong,
+  formatDateWeekday,
   formatWeight,
   levelName,
   localDateString,
   monthLong,
   parseLocalDate,
+  plural,
 } from '@/lib/format';
 import { useFocusData } from '@/lib/useFocusData';
 import { fonts, onShade } from '@/theme/palette';
@@ -37,8 +38,8 @@ function monthWeeks(month: Date): (Date | null)[][] {
   return weeks;
 }
 
-// Calendar (SPEC.md 3.8): one month at a time, each day shaded GitHub-style
-// by its workout's progress level, with buttons to move between months.
+// Calendar (SPEC.md 3.8): one month at a time, each date a capsule filled in the
+// shade of its workout's progress level, with buttons to move between months.
 export default function CalendarScreen() {
   const db = useSQLiteContext();
   const { styles, colors, theme } = useTheme();
@@ -74,7 +75,12 @@ export default function CalendarScreen() {
 
   const levelFor = (date: string): ShadeLevel =>
     (byDate.get(date) ?? []).reduce<ShadeLevel>((acc, w) => darkerLevel(acc, w.progress.level), 'none');
-  const numberColor = (l: ShadeLevel) => onShade(l, theme);
+  // Zero volume is an empty capsule, told apart by its outline.
+  const shade = (l: ShadeLevel) => ({
+    backgroundColor: colors.shades[l === 'zero' ? 'none' : l],
+    borderWidth: l === 'zero' ? 1.5 : 0,
+    borderColor: colors.zeroOutline,
+  });
 
   const selectedWorkouts = selected
     ? [...(byDate.get(selected) ?? [])].sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
@@ -91,126 +97,133 @@ export default function CalendarScreen() {
       accessibilityState={{ disabled: !enabled }}
       disabled={!enabled}
       onPress={onPress}
+      hitSlop={2}
       style={({ pressed }) => [
         { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised },
-        !enabled && { opacity: 0.3 },
+        !enabled && { opacity: 0.35 },
         pressed && styles.pressed,
       ]}
     >
-      <Ionicons name={label === '‹' ? 'chevron-back' : 'chevron-forward'} size={20} color={colors.text} />
+      <Ionicons name={label === '‹' ? 'chevron-back' : 'chevron-forward'} size={18} color={colors.text} />
     </Pressable>
   );
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="Calendar" subtitle="Each day is shaded by how much its volume grew" />
+      <PageHeader title="Calendar" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {navButton('‹', canGoBack, () => goTo(-1), 'Previous month')}
             <View style={{ flex: 1, alignItems: 'center' }}>
-              <Text style={styles.title}>
+              <Text style={[styles.title, { fontSize: 19, textAlign: 'center' }]}>
                 {monthLong(month.getMonth())} {month.getFullYear()}
               </Text>
-              <Text style={styles.muted}>
+              <Text style={[styles.muted, styles.number, { textAlign: 'center' }]}>
                 {workoutsThisMonth === 0
                   ? 'No workouts'
-                  : `${workoutsThisMonth} workout day${workoutsThisMonth === 1 ? '' : 's'} · ${formatWeight(monthVolume, unit)} ${unit} total`}
+                  : `${plural(workoutsThisMonth, 'workout day')}, ${formatWeight(monthVolume, unit)} ${unit} total`}
               </Text>
             </View>
             {navButton('›', canGoForward, () => goTo(1), 'Next month')}
           </View>
 
-          <View style={{ flexDirection: 'row', gap: 6 }}>
-            {WEEKDAYS.map((d, i) => (
-              <Text key={i} style={[styles.label, { flex: 1, textAlign: 'center' }]}>
-                {d}
-              </Text>
+          <View style={{ gap: 7, marginTop: 2 }}>
+            <View style={{ flexDirection: 'row', gap: 6 }}>
+              {WEEKDAYS.map((d, i) => (
+                <Text key={i} style={[styles.label, { flex: 1, fontSize: 11, lineHeight: 15, textAlign: 'center' }]}>
+                  {d}
+                </Text>
+              ))}
+            </View>
+            {monthWeeks(month).map((week, wi) => (
+              <View key={wi} style={{ flexDirection: 'row', gap: 6 }}>
+                {week.map((day, di) => {
+                  if (!day) return <View key={di} style={{ flex: 1 }} />;
+                  const date = localDateString(day);
+                  const future = date > today;
+                  const level = future ? 'none' : levelFor(date);
+                  const isSelected = selected === date;
+                  return (
+                    <Pressable
+                      key={di}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${formatDateWeekday(date)}${date === today ? ', today' : ''}, ${levelName(level)}`}
+                      accessibilityState={{ selected: isSelected, disabled: future }}
+                      disabled={future}
+                      onPress={() => setSelected(date)}
+                      // The gaps between dates are part of their touch areas.
+                      hitSlop={3}
+                      style={{
+                        flex: 1,
+                        minHeight: 50,
+                        borderRadius: 21,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        ...shade(level),
+                        opacity: future ? 0.45 : 1,
+                        boxShadow: isSelected ? `0 0 0 2px ${colors.surface}, 0 0 0 4px ${colors.text}` : undefined,
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.body,
+                          styles.number,
+                          { color: onShade(level, theme) },
+                          date === today && { fontFamily: fonts.semibold },
+                        ]}
+                      >
+                        {day.getDate()}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
             ))}
           </View>
 
-          {monthWeeks(month).map((week, wi) => (
-            <View key={wi} style={{ flexDirection: 'row', gap: 6 }}>
-              {week.map((day, di) => {
-                if (!day) return <View key={di} style={{ flex: 1, aspectRatio: 1 }} />;
-                const date = localDateString(day);
-                const future = date > today;
-                const level = future ? 'none' : levelFor(date);
-                return (
-                  <Pressable
-                    key={di}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${formatDateLong(date)}, ${levelName(level)}`}
-                    disabled={future}
-                    onPress={() => setSelected(date)}
-                    style={{
-                      flex: 1,
-                      aspectRatio: 1,
-                      borderRadius: 8,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      backgroundColor: colors.shades[level],
-                      opacity: future ? 0.35 : 1,
-                      borderWidth: 2,
-                      borderColor: selected === date ? colors.text : 'transparent',
-                    }}
-                  >
-                    <Text style={[styles.number, { fontSize: 13, color: numberColor(level), fontFamily: date === today ? fonts.semibold : fonts.regular }]}>
-                      {day.getDate()}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ))}
-
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4, marginTop: 4 }}>
-            <Text style={styles.muted}>Less</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 4 }}>
+            <Text style={[styles.rowSubtitle, { marginRight: 4 }]}>Less</Text>
             {LEGEND.map((l) => (
               <View
                 key={String(l)}
+                accessible
+                accessibilityRole="image"
                 accessibilityLabel={levelName(l)}
-                style={{ width: 14, height: 14, borderRadius: 3, backgroundColor: colors.shades[l] }}
+                style={{ width: 12, height: 20, borderRadius: 6, ...shade(l) }}
               />
             ))}
-            <Text style={styles.muted}>More</Text>
+            <Text style={[styles.rowSubtitle, { marginLeft: 4 }]}>More</Text>
           </View>
         </View>
 
-        <View style={[styles.card, { gap: 10 }]}>
+        <View style={[styles.card, { paddingVertical: 14, gap: 12 }]}>
           {workouts && workouts.length === 0 ? (
             <Text style={styles.muted}>No workouts logged yet. Finish a workout to see it here.</Text>
           ) : selected === null ? (
-            <Text style={styles.muted}>Tap a day to see its workouts.</Text>
+            <Text style={styles.muted}>Tap a date to see its workouts.</Text>
           ) : (
             <>
-              <Text style={styles.sectionTitle}>{formatDateLong(selected)}</Text>
+              <Text style={styles.rowTitle}>{formatDateWeekday(selected)}</Text>
               {selectedWorkouts.length === 0 ? <Text style={styles.muted}>No workout logged</Text> : null}
-              {selectedWorkouts.map((w) => {
-                // Colour says good or bad: growth in the data hue, a drop or zero in grey.
-                const grew = isGrowth(w.progress.result);
-                return (
-                  <View key={w.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                    <View
-                      accessibilityLabel={levelName(w.progress.level)}
-                      style={{ width: 36, height: 36, borderRadius: 8, backgroundColor: colors.shades[w.progress.level] }}
-                    />
-                    <View style={{ flex: 1, gap: 1 }}>
-                      <Text style={styles.bodyStrong}>{w.dayName}</Text>
-                      <Text style={[styles.small, { color: grew ? colors.accent : colors.faint }]}>{formatChange(w.progress.result)}</Text>
-                    </View>
-                    <View style={{ alignItems: 'flex-end' }}>
-                      <Text style={[styles.title, styles.number]}>
-                        {formatWeight(w.volume, unit)}
-                        <Text style={styles.small}> {unit}</Text>
-                      </Text>
-                      <Text style={styles.small}>
-                        {w.progress.level === 'zero' ? 'volume' : `volume · ${levelName(w.progress.level)}`}
-                      </Text>
-                    </View>
+              {selectedWorkouts.map((w) => (
+                <View key={w.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                  <View
+                    accessible
+                    accessibilityRole="image"
+                    accessibilityLabel={levelName(w.progress.level)}
+                    style={{ width: 26, height: 46, borderRadius: 13, ...shade(w.progress.level) }}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Text style={[styles.body, { fontSize: 16, lineHeight: 22 }]}>{w.dayName}</Text>
+                    <Text style={[styles.muted, styles.number]}>{formatChange(w.progress.result)}</Text>
                   </View>
-                );
-              })}
+                  <Text style={[styles.title, styles.number]}>
+                    {formatWeight(w.volume, unit)}
+                    <Text style={styles.muted}> {unit}</Text>
+                  </Text>
+                </View>
+              ))}
             </>
           )}
         </View>

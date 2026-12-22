@@ -87,13 +87,7 @@ export function formatWeight(kg: number | null, unit: Unit): string {
   return kg === null ? '—' : formatNumber(toDisplayWeight(kg, unit));
 }
 
-/** "+18%" / "−12%" from an unrounded percentage. */
-export function formatPercent(p: number): string {
-  const r = Math.round(p);
-  return r < 0 ? `−${Math.abs(r)}%` : `+${r}%`;
-}
-
-/** How a workout's volume changed: "+18% vs 21 Oct", "Zero volume", … */
+/** How a workout's volume changed: "Up 18% on 21 Oct", "Zero volume", … */
 export function formatChange(r: ChangeResult): string {
   switch (r.kind) {
     case 'zero':
@@ -101,9 +95,13 @@ export function formatChange(r: ChangeResult): string {
     case 'first':
       return 'First workout, counted as +100%';
     case 'previousZero':
-      return `+100% vs ${formatDateShort(r.previousDate)} (previous workout had zero volume)`;
-    case 'change':
-      return `${formatPercent(r.percent)} vs ${formatDateShort(r.previousDate)}`;
+      return `Up 100% on ${formatDateShort(r.previousDate)} (previous workout had zero volume)`;
+    case 'change': {
+      const percent = Math.round(r.percent);
+      const date = formatDateShort(r.previousDate);
+      if (percent === 0) return `About the same as ${date}`;
+      return `${percent > 0 ? 'Up' : 'Down'} ${Math.abs(percent)}% on ${date}`;
+    }
   }
 }
 
