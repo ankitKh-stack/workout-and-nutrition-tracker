@@ -92,7 +92,8 @@ export function makeStyles(c: Palette) {
 
     errorText: { fontFamily: fonts.regular, fontSize: 15, color: c.text, textAlign: 'center' },
     empty: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted, paddingVertical: 8 },
-    inlineError: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: c.negative },
+    /** Indented to line up with the text in the pill field above it. */
+    inlineError: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, paddingHorizontal: 18, color: c.negative },
     buttonRow: { flexDirection: 'row', gap: 8 },
 
     segmented: { flexDirection: 'row', backgroundColor: c.raised, borderRadius: 999, padding: 4, alignSelf: 'flex-start' },

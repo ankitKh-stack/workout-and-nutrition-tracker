@@ -199,10 +199,12 @@ export default function DayDetailScreen() {
   }
 
   const status = day.workout
-    ? `In progress · started ${formatTime(day.workout.startedAt)}`
+    ? `In progress since ${formatTime(day.workout.startedAt)}`
     : day.lastWorkoutDate
       ? `Last workout ${formatDateLong(day.lastWorkoutDate)}`
       : 'No workouts yet';
+
+  const statusStyle = [styles.muted, styles.number, day.workout && { color: colors.onBlueMuted }];
 
   return (
     <View style={styles.screen}>
@@ -214,9 +216,10 @@ export default function DayDetailScreen() {
               accessibilityRole="button"
               accessibilityLabel="More"
               onPress={() => setMenuOpen((o) => !o)}
-              style={{ paddingHorizontal: 12, paddingVertical: 6 }}
+              accessibilityState={{ expanded: menuOpen }}
+              style={({ pressed }) => [{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && styles.pressed]}
             >
-              <Ionicons name="ellipsis-horizontal-circle-outline" size={24} color={colors.text} />
+              <Ionicons name="ellipsis-horizontal" size={20} color={colors.text} />
             </Pressable>
           ),
         }}
@@ -267,7 +270,7 @@ export default function DayDetailScreen() {
         </View>
       ) : null}
       {banner ? (
-        <View style={{ backgroundColor: colors.primary, paddingVertical: 10, paddingHorizontal: 16 }}>
+        <View style={{ backgroundColor: colors.primary, borderRadius: 999, marginHorizontal: 18, paddingVertical: 12, paddingHorizontal: 20 }}>
           <Text style={[styles.bodyStrong, { color: colors.onPrimary, textAlign: 'center' }]}>{banner}</Text>
         </View>
       ) : null}
@@ -289,7 +292,7 @@ export default function DayDetailScreen() {
                 hitSlop={12}
                 style={{ padding: 4 }}
               >
-                <Ionicons name="close" size={18} color={colors.faint} />
+                <Ionicons name="close" size={18} color={colors.muted} />
               </Pressable>
             </View>
             {prs.map((p) => (
@@ -300,24 +303,30 @@ export default function DayDetailScreen() {
             ))}
           </View>
         ) : null}
-        {/* The day at a glance: the workout running now, or how the last one went. */}
-        <View style={[styles.card, { flexDirection: 'row', alignItems: 'center' }]}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={[styles.label, day.workout && { color: colors.accent }]}>{status}</Text>
-            <Text style={[styles.title, styles.number]}>
+        {/* The day at a glance: the workout running now, in blue, or how the last one went. */}
+        <View
+          style={[
+            styles.card,
+            { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', paddingVertical: 15 },
+            day.workout && { backgroundColor: colors.inProgress },
+          ]}
+        >
+          <View>
+            <Text style={statusStyle}>{status}</Text>
+            <Text style={[styles.panelTitle, styles.number]}>
               {day.workout
                 ? formatWeight(day.workout.volume, unit)
                 : day.lastWorkoutVolume !== null
                   ? formatWeight(day.lastWorkoutVolume, unit)
                   : '—'}
-              <Text style={styles.small}> {unit} volume</Text>
+              <Text style={[statusStyle, { letterSpacing: 0 }]}> {unit} volume</Text>
             </Text>
           </View>
           {day.workout ? (
-            <View style={{ alignItems: 'flex-end', gap: 2 }}>
-              <Text style={styles.label}>Sets so far</Text>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Text style={statusStyle}>Sets so far</Text>
               {/* Same count as the rows below, so the two always agree. */}
-              <Text style={[styles.title, styles.number]}>{day.exercises.reduce((n, e) => n + e.loggedSetCount, 0)}</Text>
+              <Text style={[styles.panelTitle, styles.number]}>{day.exercises.reduce((n, e) => n + e.loggedSetCount, 0)}</Text>
             </View>
           ) : null}
         </View>
@@ -334,7 +343,7 @@ export default function DayDetailScreen() {
         ) : null}
         {day.exercises.length === 0 ? (
           <View style={styles.card}>
-            <Text style={styles.bodyStrong}>No exercises yet</Text>
+            <Text style={styles.rowTitle}>No exercises yet</Text>
             <Text style={styles.muted}>Add the exercises you do on {day.name}, for example Bench press or Incline dumbbell press.</Text>
           </View>
         ) : null}
@@ -385,13 +394,12 @@ export default function DayDetailScreen() {
         {!mode ? (
           <Button
             label="Add exercise"
-            icon="add"
+            variant="link"
             onPress={() => router.push({ pathname: '/add-exercise', params: { dayId } })}
           />
         ) : null}
       </ScrollView>
-      <RestTimerBar dayId={dayId} />
-      <View style={[styles.content, { paddingBottom: 12 }]}>
+      <View style={[styles.content, { paddingTop: 8 }]}>
         {day.workout ? (
           <Button label="Finish workout" icon="checkmark" variant="primary" onPress={onFinish} />
         ) : (
@@ -407,6 +415,7 @@ export default function DayDetailScreen() {
           </>
         )}
       </View>
+      <RestTimerBar dayId={dayId} />
     </View>
   );
 }

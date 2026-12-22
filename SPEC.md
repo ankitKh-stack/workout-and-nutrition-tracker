@@ -125,25 +125,23 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **What the user sees:**
 - Header: the day's name, plus a "⋯" (more) button at the top-right.
-- A status line under the header:
-  - No workout in progress: "Last workout: 28 Oct 2026" or "No workouts yet".
-  - Workout in progress: "Workout in progress — started 18:05".
-- The exercise list, one row per exercise, in the order added or the order the user dragged them into. Touch and hold a row to pick it up and drag it to a new place, as on Home (3.1); the order is saved at once and counts as a change to the day. Dragging is off while renaming or removing. Each row shows: the exercise name, and a second line with the currently selected variation's name (only when it differs from the exercise name) and, during a workout, how many sets have been logged for that exercise in this workout ("3 sets logged").
-- A row-style button at the end of the list: "+ Add exercise".
-- A primary button at the bottom: "Start workout" (no workout in progress) or "Finish workout" (workout in progress).
+- The summary panel (below), which says whether a workout is in progress.
+- The exercise list, in one panel with one row per exercise, in the order added or the order the user dragged them into. Touch and hold a row to pick it up and drag it to a new place, as on Home (3.1); the order is saved at once and counts as a change to the day. Dragging is off while renaming or removing. Each row shows: the exercise name, and a second line with the currently selected variation's name (only when it differs from the exercise name) and, during a workout, how many sets have been logged for that exercise in this workout ("Flat barbell, 3 sets logged").
+- A blue text action under the list: "Add exercise".
+- A primary button that stays at the bottom of the screen, above the rest timer and the tab bar: "Start workout" (no workout in progress) or "Finish workout" (workout in progress).
 
 **Fields and controls:**
 - Exercise rows (tappable).
-- "+ Add exercise" button.
+- "Add exercise" action.
 - "Start workout" / "Finish workout" button.
 - "⋯" menu with four items: "Rename day", "Rename exercises", "Remove exercises", "Delete day".
 
 **Actions:**
-- Tap "+ Add exercise" → opens Add exercise (3.4). Allowed with or without a workout in progress.
+- Tap "Add exercise" → opens Add exercise (3.4). Allowed with or without a workout in progress.
 - Tap "Start workout" → creates an in-progress workout for this day dated today; the status line and button update immediately.
 - **Resume:** when the day's last workout was finished within the last 30 minutes and none is in progress, a "Resume workout finished 18:05" button appears above "Start workout". It puts that workout back in progress with all its sets, as if Finish had not been tapped. If the 30 minutes run out while the screen is open, tapping it shows "This workout ended more than 30 minutes ago, so it can no longer be resumed." and the button disappears.
 - **Auto-end:** a workout in progress with no activity (a set or intensifier added, edited or removed, a variation swapped, or the workout resumed) for over an hour is ended automatically the next time any screen loads, including when the app comes back to the foreground. It is saved as finished at its last activity, so it is already past the resume window. A workout with nothing typed into any set is discarded instead of being saved with zero volume. (Reason: nothing runs in the background while the app is closed, so the check happens on the next read; an accidentally started workout should not leave a zero square on the calendar.) "Finish workout" also checks first: if the workout has already ended this way, nothing is changed and the screen shows "This workout already ended on its own after an hour with no activity."
-- **Rest timer:** a running rest countdown for this day (3.5) shows as a draining capsule above the Start/Finish button. Finishing the workout clears it and cancels its alert.
+- **Rest timer:** a running rest countdown for this day (3.5) shows as a draining capsule under the Start/Finish button, just above the tab bar. Finishing the workout clears it and cancels its alert.
 - **Personal records:** after a successful Finish, a card at the top lists the sets that beat last time: "🏆 2 PRs this workout", then one line per set, "Bench Set 2 · 8 × 70 kg (was 5 × 70)". A set is a PR when its reps × weight is higher than the same set number's on the same variation in the last completed workout that had that variation (the set the "Last" line shows while logging, 3.5). A tie is not a PR; drop, partial and superset rows don't count; a set with no set at that number last time, or with an empty value on either side, can't be one. No PRs means no card. × closes it, and it is gone after leaving the screen, starting or resuming.
 - Tap an exercise row while a workout is in progress → opens Exercise logging (3.5) for that exercise.
 - Tap an exercise row while no workout is in progress → opens Exercise history (3.11), read-only. No workout is started and nothing is written. (Reason: the user often wants to check what they lifted last time without starting a workout; workouts start only from the "Start workout" button.)
@@ -155,9 +153,9 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - "⋯" → "Remove exercises" → each exercise row shows a red "Remove" button instead of the "›" arrow, and a "Done" button appears above the list. Tapping "Remove" shows: "Remove 'Bench press'? This permanently removes 1 variation and 6 logged sets (including past workouts, so their volume and calendar shade will change). This cannot be undone." Remove deletes the exercise; Cancel closes the dialog. "Done" returns the rows to normal. The menu item is disabled when the day has no exercises.
 - "⋯" → "Delete day" → shows a confirmation dialog: "Delete 'Push Day'? This permanently removes its 4 exercises and 12 logged workouts. This cannot be undone." with "Delete" (destructive style) and "Cancel". Delete removes the day and everything belonging to it and returns to Home (3.1). Cancel closes the dialog.
 
-**Summary card:** at the top of the list, a card shows either "In progress · started 18:05" with the workout's volume so far and "Sets so far" (the same count as the rows below), or "Last workout 28 Oct 2026" with that workout's volume, or "No workouts yet" with a dash.
+**Summary panel:** at the top of the list. While a workout is in progress it is blue and shows "In progress since 18:05" with the workout's volume so far, and "Sets so far" (the same count as the rows below). Otherwise it is a plain panel with "Last workout 28 Oct 2026" and that workout's volume, or "No workouts yet" with a dash.
 
-**Empty state:** When the day has no exercises, the list area shows "No exercises yet. Add your first exercise." above the "+ Add exercise" button. "Start workout" remains enabled (a zero-volume workout is a valid settled case).
+**Empty state:** When the day has no exercises, a panel shows "No exercises yet" with examples of what to add, above "Add exercise". "Start workout" remains enabled (a zero-volume workout is a valid settled case).
 
 **Error states:**
 - Storage read fails: "Could not load this day." with "Try again".
