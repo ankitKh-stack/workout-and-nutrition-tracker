@@ -49,7 +49,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
 - The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
-- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. Nutrition and More still have a grey line under it until they are redesigned.
+- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. More still has a grey line under it until they are redesigned.
 - The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
@@ -394,11 +394,17 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.9 Nutrition (Food log)
 
-**Summary:** The Nutrition tab shows today's Food log: four Meals (Breakfast, Lunch, Dinner, Snacks) and plain totals for the Date. Foods come from My foods, a list on the phone that works offline; a Food not there yet is created by hand. Full design: [nutrition spec](docs/superpowers/specs/2026-11-13-nutrition-spec.md). This section grows as each build step lands.
+**Summary:** The Nutrition tab shows today's Food log: the Date's calories and Macros against their Targets, and four Meals (Breakfast, Lunch, Dinner, Snacks). Foods come from My foods, a list on the phone that works offline; a Food not there yet is created by hand. Full design: [nutrition spec](docs/superpowers/specs/2026-11-13-nutrition-spec.md). This section grows as each build step lands.
 
 **What the user sees:**
-- Title "Nutrition" with the selected Date under it, the week's seven Dates to pick from, then a card with the Date's totals: Calories (kcal), Protein, Carbs and Fat (g).
-- One card with the four Meals as rows. Each shows its name, the foods in it ("Nothing yet" when empty), its kcal and a **+**. Tapping a Meal opens it to show its Entries, one Meal at a time; the first Meal with Entries starts open, and **+** opens its Meal. Each Entry shows the food name, the amount ("1.5 servings" or "300 g") and its kcal, and opens the food details to edit it.
+- Title "Nutrition", then the week's seven Dates to pick from, each with its weekday's letter and date. The selected Date is filled in and today is outlined. Future Dates can be opened too, view-only.
+- Four capsules, one for calories (wider) and one per Macro, each filling with orange from the bottom to eaten ÷ Target, capped at full:
+  - Calories show the kcal eaten and what's left ("1,230 kcal eaten, 970 left"). A Macro shows what's eaten and its Target ("92 of 150 g Protein").
+  - **Over a Target:** the capsule is full, in the same orange, and says how much over ("120 over", "12 g over").
+  - **A blank Target:** its capsule stays unfilled and shows the total alone. With no Targets at all, "Set targets" shows under the capsules and opens Daily targets (3.10).
+  - Where the fill's edge crosses the text, the part on the orange has its own colour, so the text is readable at every level, including 0%.
+  - A fill moves in a quarter of a second when its number changes, at once with reduced motion on, and never when the screen opens.
+- One panel with the four Meals as rows. Each shows its name, the foods in it ("Nothing yet" when empty), its kcal and a **+**. Tapping a Meal opens a nested area with its Entries in place of the food names, one Meal at a time; the first Meal with Entries starts open, and **+** opens its Meal. Each Entry shows the food name, the amount ("1.5 servings" or "300 g") and its kcal, and opens the food details to edit it.
 - **+** opens **Add food** for that Meal: a search box that filters My foods by name as you type (any case, offline), with **Scan** and **Create** under it, then the My foods and Open Food Facts lists.
 - **Create a food:** name, then kcal, protein, carbs and fat per Serving (all required, 0 or more, up to 2 decimals) and an optional Serving weight in grams (above 0). The search text pre-fills the name. Saving puts the Food in My foods and opens the food details.
 - **Look up '…' online:** a row under Open Food Facts once something is typed. The online search runs only when it is tapped, or on the keyboard's search key, never per keystroke. Results show name, brand and kcal per 100 g. A complete result opens the food details, and **Add** saves it to My foods (with its barcode) and logs the Entry. Nutrition is per the product's serving size when it has one in grams, otherwise per a 100 g Serving. A result missing any number opens the food form prefilled, with the gaps marked; it can't be saved with blanks. A result whose barcode is already in My foods opens the user's own copy.

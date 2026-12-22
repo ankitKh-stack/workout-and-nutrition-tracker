@@ -42,11 +42,6 @@ export function formatDateWeekday(s: string): string {
 const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-/** "Thursday, October 30" */
-export function formatDayHeading(d: Date): string {
-  return `${WEEKDAYS_LONG[d.getDay()]}, ${MONTHS_LONG[d.getMonth()]} ${d.getDate()}`;
-}
-
 /** "18:05" from an ISO timestamp, in local time. */
 export function formatTime(iso: string): string {
   const d = new Date(iso);

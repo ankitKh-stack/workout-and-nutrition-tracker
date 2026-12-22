@@ -5,6 +5,7 @@ import { AccessibilityInfo, Animated, Easing, Platform, View, type StyleProp, ty
 export type Fill = number | { endsAt: number; fullMs: number };
 
 const MOVE_MS = 250;
+const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 // The web has no native animation driver.
 const useNativeDriver = Platform.OS !== 'web';
 
@@ -18,6 +19,8 @@ type Props = {
   /** Size and layout of the content, which is drawn over the fill. */
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
+  /** The same content in the colours it has on the fill, when they differ: only the part the fill covers shows. */
+  onFill?: ReactNode;
 };
 
 /**
@@ -25,7 +28,7 @@ type Props = {
  * first appears. With reduced motion on, it changes at once, and a draining
  * fill steps once a second.
  */
-export function FillCapsule({ fill, trackColor, fillColor, radius, vertical, style, children }: Props) {
+export function FillCapsule({ fill, trackColor, fillColor, radius, vertical, style, children, onFill }: Props) {
   const reduceMotion = useReducedMotion();
   const [size, setSize] = useState(0);
   const fixed = typeof fill === 'number' ? fill : null;
@@ -60,7 +63,12 @@ export function FillCapsule({ fill, trackColor, fillColor, radius, vertical, sty
   }, [fixed, endsAt, fullMs, reduceMotion, level]);
 
   // The fill is as big as the track and slides out of it, so its leading edge stays round.
-  const offset = level.interpolate({ inputRange: [0, 1], outputRange: [vertical ? size : -size, 0] });
+  // One point more than the measured size, which is rounded, so an empty capsule shows no sliver of the fill.
+  const outside = vertical ? size + 1 : -size - 1;
+  const move = (from: number) => {
+    const offset = level.interpolate({ inputRange: [0, 1], outputRange: [from, 0] });
+    return { transform: [vertical ? { translateY: offset } : { translateX: offset }] };
+  };
   return (
     <View
       onLayout={(e) => setSize(vertical ? e.nativeEvent.layout.height : e.nativeEvent.layout.width)}
@@ -69,19 +77,21 @@ export function FillCapsule({ fill, trackColor, fillColor, radius, vertical, sty
       <Animated.View
         aria-hidden
         style={{
-          position: 'absolute',
-          top: 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
+          ...COVER,
+          // Over the content when it has its own copy of it, and otherwise behind it.
+          zIndex: onFill ? 1 : undefined,
+          overflow: 'hidden',
           borderRadius: radius,
           backgroundColor: fillColor,
           // Hidden until the track is measured.
           opacity: size === 0 ? 0 : 1,
           pointerEvents: 'none',
-          transform: [vertical ? { translateY: offset } : { translateX: offset }],
+          ...move(outside),
         }}
-      />
+      >
+        {/* Moves the other way, so the copy stays exactly over the content while the fill's edge passes it. */}
+        {onFill ? <Animated.View style={[style, COVER, move(-outside)]}>{onFill}</Animated.View> : null}
+      </Animated.View>
       {children}
     </View>
   );

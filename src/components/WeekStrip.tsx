@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { CalendarWorkout } from '@/data/repository';
 import { darkerLevel, type ShadeLevel } from '@/domain/progress';
-import { formatDateLong, formatDateShort, formatDateWeekday, levelName, localDateString, plural } from '@/lib/format';
+import { formatDateShort, formatDateWeekday, levelName, localDateString, plural } from '@/lib/format';
 import { fonts } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
@@ -81,44 +81,39 @@ export function WeekStrip({ workouts }: { workouts: CalendarWorkout[] }) {
   );
 }
 
-/** This week's dates as plain squares, each tapped on its own (the Nutrition tab); `selected` is filled in. */
+/** This week's letters and dates, each tapped on its own (the Nutrition tab); `selected` is filled in, and today is outlined. */
 export function WeekPicker({ selected, onSelect }: { selected: string; onSelect: (date: string) => void }) {
   const { styles, colors } = useTheme();
   const { dates, today } = thisWeek();
   return (
-    <View style={{ flexDirection: 'row', gap: 6 }}>
+    // Each date's touch area is a seventh of the width; the outer ones reach past the panels' edges so the capsules line up with them.
+    <View style={{ flexDirection: 'row', marginHorizontal: -6 }}>
       {dates.map((date, i) => {
         const isSelected = date === selected;
+        const color = isSelected ? colors.background : colors.text;
         return (
           <Pressable
             key={date}
             accessibilityRole="button"
-            accessibilityLabel={formatDateLong(date)}
+            accessibilityLabel={`${formatDateWeekday(date)}${date === today ? ', today' : ''}`}
             accessibilityState={{ selected: isSelected }}
             onPress={() => onSelect(date)}
-            style={({ pressed }) => [
-              {
-                flex: 1,
-                aspectRatio: 1,
-                borderRadius: 8,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: isSelected ? colors.primary : colors.shades.none,
-                borderWidth: date === today ? 1.5 : 0,
-                borderColor: colors.text,
-              },
-              pressed && styles.pressed,
-            ]}
+            style={({ pressed }) => [{ flex: 1, alignItems: 'center' }, pressed && styles.pressed]}
           >
-            <Text
+            <View
               style={{
-                fontFamily: date === today || isSelected ? fonts.semibold : fonts.medium,
-                fontSize: 12,
-                color: isSelected ? colors.onPrimary : colors.muted,
+                minWidth: 38,
+                paddingVertical: 6,
+                borderRadius: 19,
+                alignItems: 'center',
+                backgroundColor: isSelected ? colors.text : 'transparent',
+                borderWidth: 1.5,
+                borderColor: date === today ? colors.text : 'transparent',
               }}
             >
-              {WEEKDAYS[i]}
-            </Text>
+              <Text style={{ fontFamily: fonts.light, fontSize: 11, lineHeight: 15, color }}>{WEEKDAYS[i]}</Text>
+              <Text style={[styles.bodyStrong, styles.number, { color }]}>{Number(date.slice(8))}</Text>
+            </View>
           </Pressable>
         );
       })}
