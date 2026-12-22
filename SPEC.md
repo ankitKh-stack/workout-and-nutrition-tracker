@@ -408,7 +408,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - **+** opens **Add food**, titled "Add to Lunch" with a **×** to close it: a search capsule that filters My foods by name as you type (any case, offline), with **Scan** and **Create** under it, then My foods and Open Food Facts, each a panel of rows. A list with nothing in it says so in its panel.
 - **Create a food:** name, then kcal, protein, carbs and fat per Serving (all required, 0 or more, up to 2 decimals) and an optional Serving weight in grams (above 0). The name has one panel and the numbers another, two to a row. The search text pre-fills the name. Saving puts the Food in My foods and opens the food details.
 - **Look up '…' online:** a row under Open Food Facts once something is typed. The online search runs only when it is tapped, or on the keyboard's search key, never per keystroke. While it runs, the row says "Looking up '…'…" with a spinner; an error shows above the row, which tries again. Results show name, brand and kcal per 100 g. A complete result opens the food details, and **Add** saves it to My foods (with its barcode) and logs the Entry. Nutrition is per the product's serving size when it has one in grams, otherwise per a 100 g Serving. A result missing any number opens the food form prefilled, with the gaps outlined in red and labelled "missing"; it can't be saved with blanks. A result whose barcode is already in My foods opens the user's own copy.
-- **My foods on More:** a row opens every saved Food A–Z with a name search. Tapping one opens the food form titled "Edit food": **Save** updates it, and a **Delete food** link asks for confirmation, then removes it. Editing or deleting a Food never changes past Dates.
+- **My foods on More:** a tile opens every saved Food A–Z with a name search. Tapping one opens the food form titled "Edit food": **Save** updates it, and a **Delete food** link asks for confirmation, then removes it. Editing or deleting a Food never changes past Dates.
 - **Food details:** a sheet over the current screen with the name and brand, a 100 g / Serving / Custom toggle when the Food has a Serving weight (a 100 g Serving is offered once, as "100 g"), large kcal for the chosen amount ("228 kcal in 60 g"), − / + (or typing) beside it for how many, and Protein, Carbs and Fat under them in three orange blocks. Custom is typed in grams. It starts on 1 Serving. **Add to Lunch** logs the Entry into the Meal and returns to the Food log. 100 g and Custom amounts are stored in grams, Servings as Servings.
 - **Scan a barcode:** the camera fills the screen, darkened with navy in both themes except for a rounded box in the middle, "Fit the barcode inside the box". Asking for the camera, a barcode that isn't found and a failed lookup each show in a panel with their buttons. It is darkened rather than blurred because Android draws the camera on its own surface, which a blur view can't read.
 
@@ -570,9 +570,9 @@ Precondition: "Push Day" has three completed workouts: 14 Oct volume 1,000; 21 O
 6. Tap 30 Oct.
 
 **Expected end state:**
-- 14 Oct: "First workout, counted as +100%", 1,000 kg; Level 4, the darkest shade.
-- 21 Oct: "Up 20% on 14 Oct", 1,200 kg; Level 1, the lightest shade.
-- 28 Oct: "Up 108% on 21 Oct", 2,500 kg; Level 4, the darkest shade. (2,500 − 1,200 = 1,300; 1,300 ÷ 1,200 × 100 = 108.3%.)
+- 14 Oct: "First workout, counted as +100%", 1,000 kg; Level 4, the strongest shade.
+- 21 Oct: "Up 20% on 14 Oct", 1,200 kg; Level 1, the weakest shade.
+- 28 Oct: "Up 108% on 21 Oct", 2,500 kg; Level 4, the strongest shade. (2,500 − 1,200 = 1,300; 1,300 ÷ 1,200 × 100 = 108.3%.)
 - 30 Oct: "Zero volume", 0 kg; an empty capsule with a thin blue outline.
 - Each tapped date is ringed, and the shades match the order of the key.
 
@@ -712,11 +712,11 @@ Relation: settings are global to the app and link to no other record. Added in s
 
 ## 7. Calendar shading
 
-**Summary:** Each completed workout gets one of five shade levels from its percentage change versus the previous workout of the same day. Bigger increases are darker. The first workout of a day counts as +100% (darkest), and a zero-volume workout is an outlined empty capsule. Dates with no workout are plain empty capsules.
+**Summary:** Each completed workout gets one of five shade levels from its percentage change versus the previous workout of the same day. Bigger increases get a stronger shade: darker in the light theme, brighter in the dark one. The first workout of a day counts as +100% (strongest), and a zero-volume workout is an outlined empty capsule. Dates with no workout are plain empty capsules.
 
 **Technical — the rule:** compute the result for the workout using section 5.8, then choose the level from this table, checking rows from top to bottom and using the first that matches. `p` is the unrounded percentage change.
 
-| Level | Condition | Shade |
+| Level | Condition | Shade (light theme) |
 |---|---|---|
 | No workout | No completed workout on this date | Empty capsule (not part of the progress scale) |
 | Zero volume | Workout volume is 0 | Empty capsule with a thin blue outline |
@@ -727,7 +727,7 @@ Relation: settings are global to the app and link to no other record. Added in s
 
 **Rules for drawing:**
 - The Calendar, its key and the Workouts week (3.1) draw the shades the same way. A date with a workout is always completely filled; only the shade shows progress.
-- Use one progress colour in four steps from lightest (Level 1) to darkest (Level 4), plus a separate neutral colour for an empty capsule. Zero volume is told apart by its outline. Each shade is visibly different from its neighbours, and the number on it keeps 4.5:1 contrast.
+- Use one progress colour in four steps from weakest (Level 1) to strongest (Level 4), plus a separate neutral colour for an empty capsule. Zero volume is told apart by its outline. Each shade is visibly different from its neighbours, and the number on it keeps 4.5:1 contrast.
 - In the dark theme the scale runs from dim to bright blue instead (the brightest is Level 4), because "more intense" reads as brighter on a dark background. The level order and bands are unchanged.
 - Band edges are exact: 24.9% is Level 1, 25% is Level 2, 49.9% is Level 2, 50% is Level 3, 99.9% is Level 3, 100% is Level 4.
 - If one date has several completed workouts, the date shows the strongest level among them, and the panel lists each one (see section 9).
@@ -751,7 +751,7 @@ The prototype must not include the following. Each is excluded for the reason gi
 | Workout timers, reminders, and notifications other than the rest timer's alert (3.5) | Not requested. |
 | Charts, graphs, statistics screens or best-lift tracking beyond the calendar and the "Last time" line | Not requested; the calendar is the requested progress view. |
 | Workout templates, planned sets or rep targets | Not requested. |
-| Data export or import, sharing, social features | Not requested. |
+| Importing data other than a backup from this app, sharing with other people, social features | Not requested. |
 | A web version | The fixed stack targets Android and iPhone. |
 | Writing the app code in this document | This document is the specification only; Claude Code builds the code from it. |
 

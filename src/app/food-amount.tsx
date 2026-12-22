@@ -119,7 +119,7 @@ export default function FoodAmountScreen() {
   const round = { width: 48, minHeight: 48, paddingHorizontal: 0 };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', paddingTop: insets.top, paddingBottom: lift.offset }}>
       <Pressable
         accessibilityLabel="Close"
         accessibilityRole="button"
@@ -136,10 +136,9 @@ export default function FoodAmountScreen() {
           borderTopRightRadius: 34,
           overflow: 'hidden',
           flexShrink: 1,
-          transform: [{ translateY: -lift.offset }],
         }}
       >
-        {/* Scrolls only when large text makes the sheet taller than the screen. */}
+        {/* Scrolls only when the sheet is taller than the space above the keyboard. */}
         <ScrollView
           alwaysBounceVertical={false}
           keyboardShouldPersistTaps="handled"

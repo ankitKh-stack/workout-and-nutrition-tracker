@@ -144,7 +144,8 @@ export default function AddFoodScreen() {
               ) : null}
               <CardRow
                 title={loading ? `Looking up '${online.query}'…` : `Look up '${term}' online`}
-                onPress={loading ? undefined : searchOnline}
+                onPress={searchOnline}
+                disabled={loading}
                 right={loading ? <ActivityIndicator color={colors.action} /> : <Chevron />}
               />
             </CardList>

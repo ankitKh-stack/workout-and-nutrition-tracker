@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import type { CalendarWorkout } from '@/data/repository';
 import { darkerLevel, type ShadeLevel } from '@/domain/progress';
 import { formatDateShort, formatDateWeekday, levelName, localDateString, plural } from '@/lib/format';
-import { fonts } from '@/theme/palette';
+import { fonts, shadeStyle } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -61,7 +61,7 @@ export function WeekStrip({ workouts }: { workouts: CalendarWorkout[] }) {
                   marginBottom: 7,
                   borderRadius: 19,
                   // Zero volume is an empty capsule, told apart by its outline.
-                  backgroundColor: colors.shades[level === 'zero' ? 'none' : level],
+                  backgroundColor: shadeStyle(colors, level).backgroundColor,
                   borderWidth: isToday ? 2 : 0,
                   borderColor: colors.text,
                   opacity: future ? 0.55 : 1,
