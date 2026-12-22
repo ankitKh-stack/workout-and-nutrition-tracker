@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { KeyboardAwareScroll } from '@/components/KeyboardAwareScroll';
-import { Button, EmptyText, ErrorView, Field, InlineError, ListRow } from '@/components/ui';
+import { Button, CardList, CardRow, EmptyText, ErrorView, Field, InlineError } from '@/components/ui';
 import { createVariationAndSwap, getSwapData, swapVariation, ValidationError } from '@/data/repository';
 import { formatDateLong } from '@/lib/format';
 import { useFocusData } from '@/lib/useFocusData';
@@ -52,19 +52,21 @@ export default function SwapVariationScreen() {
   return (
     <KeyboardAwareScroll style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: `Swap variation — ${data.exerciseName}` }} />
-      {data.variations.map((v) => (
-        <ListRow
-          key={v.id}
-          title={v.name}
-          subtitle={v.lastDone ? `Last done ${formatDateLong(v.lastDone)}` : 'Never done'}
-          onPress={() => choose(v.id)}
-          right={
-            v.id === data.selectedVariationId ? (
-              <Ionicons name="checkmark-circle" size={22} color={colors.text} accessibilityLabel="Selected" />
-            ) : null
-          }
-        />
-      ))}
+      <CardList>
+        {data.variations.map((v) => (
+          <CardRow
+            key={v.id}
+            title={v.name}
+            subtitle={v.lastDone ? `Last done ${formatDateLong(v.lastDone)}` : 'Never done'}
+            onPress={() => choose(v.id)}
+            right={
+              v.id === data.selectedVariationId ? (
+                <Ionicons name="checkmark-circle" size={22} color={colors.action} accessibilityLabel="Selected" />
+              ) : null
+            }
+          />
+        ))}
+      </CardList>
       {data.variations.length === 1 ? <EmptyText>No other variations yet. Add one below.</EmptyText> : null}
       <View style={[styles.buttonRow, { alignItems: 'flex-start' }]}>
         <View style={{ flex: 1, gap: 4 }}>

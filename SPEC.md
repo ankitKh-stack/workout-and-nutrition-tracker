@@ -201,37 +201,37 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.5 Exercise logging
 
-**Summary:** The screen where the user records what they lift. It shows the current variation of the exercise, what they did last time on that variation, and a list of set rows with reps and weight fields. Each set can have intensifiers attached (drop set, partial reps, superset), which appear as indented rows under it. A ⋮ menu on the variation lets the user change variation without losing anything already logged, and write a note on the variation.
+**Summary:** The screen where the user records what they lift. It shows the current variation of the exercise, what they did last time on that variation, and one capsule per set, holding its number, reps and weight, which fills with blue once the set is logged. Each set can have intensifiers attached (drop set, partial reps, superset), which appear as indented rows under it. A ⋮ menu in the header lets the user change variation without losing anything already logged, and write a note on the variation.
 
 **What the user sees, top to bottom:**
-1. Header: the exercise name.
-2. Variation line: "Variation: Seated dumbbell curl" with a ⋮ button next to it. Tapping ⋮ opens a small menu card under the variation with "Swap" and either "Write" (the variation has no note) or "Edit" (it has one); tapping ⋮ again or picking an item closes it.
-3. "Last time" line for the selected variation, read-only: "Last time (21 Oct): 10 × 20 kg, 10 × 20 kg, 8 × 20 kg". If this variation has no completed history: "No history for this variation yet". (Reason: the user's notes require the app to remember progression for all variations; this line is how that memory is shown.)
+1. Header: the exercise name, with a ⋮ button ("Variation options") at the right. Tapping ⋮ opens a small menu panel under the header with "Swap" and either "Write" (the variation has no note) or "Edit" (it has one); tapping ⋮ again or picking an item closes it.
+2. The selected variation's name, large.
+3. "Last done" line for that variation, read-only: "Last done 21 Oct, 3 sets"; each set's own numbers from last time are under its capsule. If this variation has no completed history: "No history for this variation yet". (Reason: the user's notes require the app to remember progression for all variations; this line is how that memory is shown.)
 4. "Also logged this workout" line, shown only if other variations of this exercise already have sets in the current workout: "Also logged this workout: Standing cable curl (2 sets)". Tapping it switches the selected variation back to that one (same effect as choosing it in the swap screen).
-5. The set list for the selected variation in this workout. Each normal set is a row:
-   - Label "Set 1", "Set 2", … (numbered by order among normal sets of this variation in this workout).
-   - "Last 8 × 60 kg": the set with the same number on this variation in the last completed workout, when there is one. When this set has nothing stored yet, a "Use" button follows it.
-   - "Reps" field (number).
-   - "kg" field (number).
-   - "+ Intensifier" button.
-   - "Remove" button (icon or text).
-   Under each normal set, its intensifier rows are shown indented, in the order added:
+5. The set list for the selected variation in this workout. Each normal set is a capsule:
+   - Its number: "1", "2", … (by order among normal sets of this variation in this workout), or "W1", "W2", … for a warm-up. A screen reader hears "Set 1" or "Warm-up 1" and whether it is logged.
+   - The reps and the weight, each followed by its unit in small text. These are the real inputs; an empty one shows "–". The one being typed in is underlined.
+   - "Use last", when last time had a set with the same number and this set has nothing stored or typed yet.
+   - **The fill:** the capsule fills with blue when the set counts as done under the rest timer's rule below (reps and weight both filled in, and the user moves off a field), and empties when a value is cleared. The fill takes a quarter of a second, never blocks typing, is instant with reduced motion on, and doesn't play when the screen opens.
+   - **The outline:** the first set that isn't done is outlined in blue.
+   Under the capsule: last time's numbers for the same set ("Last 8 × 60"), then "+ Intensifier" and "Remove set" as text actions.
+   Between the capsule and that line, its intensifier rows are shown in an indented panel, in the order added:
    - Drop set row: label "Drop", "Reps" field, "kg" field, "Remove".
    - Partial reps row: label "Partials", "Reps" field, and read-only text showing the parent set's weight ("@ 20 kg", or "@ — kg" if the parent weight is empty), "Remove". There is no weight field.
    - Superset row: label "Superset: Triceps pushdown" (the partner exercise's name, plus its variation name in brackets if it differs), "Reps" field, "kg" field, "Remove".
    - Superset partner sets that were started from another exercise (see below) appear in this exercise's list as normal-looking rows labelled "Superset with Bicep curl, Set 2", with "Reps" and "kg" fields, so they can be edited from either side.
-6. "+ Add set" button at the end of the list. Tapping it shows two choices: "Working set" (first) and "Warm-up set".
+6. "Add set" text action at the end of the list. Tapping it shows two choices: "Working set" (first) and "Warm-up set".
 
 **Fields and controls:**
 - Reps fields: numeric keypad, whole numbers 0–999.
 - Weight (kg) fields: decimal keypad, numbers 0–9999 with at most 2 decimal places.
-- ⋮ menu (Swap, Write / Edit), "+ Intensifier" button per normal set, "Remove" button per row, "+ Add set" button, "Also logged this workout" link.
+- ⋮ menu (Swap, Write / Edit), "+ Intensifier" and "Remove set" per normal set ("+ Intensifier" on working sets only), "Remove" per intensifier row, "Add set", "Also logged this workout" link.
 - Back navigation returns to Day detail.
 
 **Actions:**
-- "Use" (fill from last time) → a typed value that hasn't saved yet is saved first. Then last time's reps and weight are copied into the fields that are still empty; a stored value is never overwritten. If last time had only one of the two, only that one is filled. The keyboard closes and "Use" disappears. Tapping Use means the set was done, so when the set ends up with both values and has no intensifier rows after it, the rest countdown starts at once, without the "Start rest?" prompt. Normal sets only: intensifier rows never get "Use".
-- "+ Add set" → "Working set" appends a new empty working set; "Warm-up set" adds a new empty warm-up set at the top, after any existing warm-ups and before the working sets. The new row's Reps field gets focus. The set auto-created when an exercise is opened is a working set.
-- **Warm-up sets:** shown as "W1", "W2"… above the working sets, which keep "Set 1", "Set 2"…. A warm-up card is indented, with lighter "Reps" and "Weight" labels, and has no "+ Intensifier". Warm-ups count for no volume (so not the calendar shade, the % change, History or exercise history volume) and are never personal records (3.3). They never offer rest, typed or filled. "Last" and "Use" match a warm-up with last time's warm-up of the same number (W1 with W1) and a working set with last time's working set of the same number, so adding warm-ups never shifts the working-set comparison. A typed warm-up still counts as a logged set.
+- "Use last" (fill from last time) → a typed value that hasn't saved yet is saved first. Then last time's reps and weight are copied into the fields that are still empty; a stored value is never overwritten. If last time had only one of the two, only that one is filled. The keyboard closes, the capsule fills and "Use last" disappears. Tapping it means the set was done, so when the set ends up with both values and has no intensifier rows after it, the rest countdown starts at once, without the "Start rest?" prompt. Normal sets only: intensifier rows never get "Use last".
+- "Add set" → "Working set" appends a new empty working set; "Warm-up set" adds a new empty warm-up set at the top, after any existing warm-ups and before the working sets. The new row's Reps field gets focus. The set auto-created when an exercise is opened is a working set.
+- **Warm-up sets:** shown as "W1", "W2"… above the working sets, which keep their own numbers from 1. A warm-up fills with a paler blue and has no "+ Intensifier". Warm-ups count for no volume (so not the calendar shade, the % change, History or exercise history volume) and are never personal records (3.3). They never offer rest, typed or filled. "Last" and "Use last" match a warm-up with last time's warm-up of the same number (W1 with W1) and a working set with last time's working set of the same number, so adding warm-ups never shifts the working-set comparison. A typed warm-up still counts as a logged set.
 - Focusing a field while the keyboard is open, or opening the keyboard → the screen scrolls so the field sits just above the keyboard, and extra space equal to the keyboard's height is added at the end of the list so every row can be scrolled into view. (Reason: on Android the app is drawn edge to edge, so the keyboard otherwise covers the lower fields.)
 - Typing in a field → the value is saved to storage within 500 ms of the last keystroke, and again when the field loses focus or the user leaves the screen. (Reason: the prototype must survive an app restart at any moment, including mid-workout.)
 - "+ Intensifier" → opens the Intensifier picker (3.6) for that set.
@@ -250,7 +250,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Empty state:** When the selected variation has no sets in this workout, the set list shows one empty normal set row already created (Set 1, empty fields). (Reason: the user's notes say a newly typed exercise is "created with Sets and Reps fields", so fields should be visible immediately.) This auto-created row is only created when the screen is opened, not on every swap back; after a swap the settled rule applies (see 3.7).
 
 **Error states:**
-- A value outside the allowed range or not a number (for example pasted text): the field shows a red outline and the message "Enter a whole number from 0 to 999" (reps) or "Enter a number from 0 to 9999" (weight) directly under the row; the invalid value is not saved, and the last valid value (or empty) remains in storage.
+- A value outside the allowed range or not a number (for example pasted text): the capsule gets a red outline, the value a red underline, and the message "Enter a whole number from 0 to 999" (reps) or "Enter a number from 0 to 9999" (weight) shows directly under the capsule (on an intensifier row, under its field); the invalid value is not saved, and the last valid value (or empty) remains in storage.
 - Empty fields are allowed and are stored as empty (null). They count as 0 in volume (section 5.7).
 - Storage write fails: a line at the top of the screen "Last change was not saved. Try again." with a "Retry" button that re-sends the pending writes.
 
@@ -289,8 +289,6 @@ These terms are used throughout the spec. They are defined for a reader who has 
   - the countdown is stored as an end time, so it stays right after the phone sleeps;
   - the rest length is the `restSeconds` setting (5.9);
   - nothing is stored in the workout.
-
-**Last time beside each set (added in the restyle):** each normal set's card shows, at its top right, the set with the same number from the last completed workout on this variation ("Last 10 × 60 kg"), so the comparison sits beside the fields being filled in. The variation card then shows only "Last done 21 Oct · 3 sets". Each field has its label above it ("Reps", "Weight (kg)").
 
 ### 3.6 Intensifier picker
 
@@ -331,12 +329,12 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **What the user sees:**
 - Title: "Swap variation — Bicep curl".
-- A vertical list of every variation of this exercise, in the order they were created. Each row shows: the variation name; a second line "Last done 21 Oct 2026" or "Never done"; a check mark on the currently selected variation.
+- One panel listing every variation of this exercise, in the order they were created. Each row shows: the variation name; a second line "Last done 21 Oct 2026" or "Never done"; a check mark on the currently selected variation.
 - At the end of the list: a text field with placeholder "New variation, e.g. Standing cable curl" and an "Add" button.
 - "Cancel".
 
 **Actions:**
-- Tap a variation row (not the current one) → closes the screen and returns to Exercise logging with that variation selected. The sets already logged on the previous variation remain stored on it and are listed in the "Also logged this workout" line. If the chosen variation has no sets in this workout, its set list shows no rows, and the user taps "+ Add set" to start. If it already has sets in this workout (the user is swapping back), those sets are shown.
+- Tap a variation row (not the current one) → closes the screen and returns to Exercise logging with that variation selected. The sets already logged on the previous variation remain stored on it and are listed in the "Also logged this workout" line. If the chosen variation has no sets in this workout, its set list shows no rows, and the user taps "Add set" to start. If it already has sets in this workout (the user is swapping back), those sets are shown.
 - Tap the current variation → closes the screen; nothing changes.
 - Type a name and tap "Add" (or keyboard return) → creates the variation, closes the screen and returns to Exercise logging with the new variation selected and an empty set list.
 - Cancel → closes; nothing changes.

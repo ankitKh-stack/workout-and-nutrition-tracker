@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
-import { Button } from '@/components/ui';
+import { Button, InlineError } from '@/components/ui';
 import { NOTE_MAX_LENGTH } from '@/data/repository';
 import { confirmAsync } from '@/lib/dialogs';
 import { useTheme } from '@/theme/settings';
@@ -96,8 +96,8 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
         <View accessibilityViewIsModal style={[styles.card, { width: '100%', maxWidth: 420, maxHeight: '100%', alignSelf: 'center' }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.label}>Note</Text>
-              <Text style={styles.title} numberOfLines={1}>
+              <Text style={styles.muted}>Note</Text>
+              <Text style={styles.title} numberOfLines={2}>
                 {title}
               </Text>
             </View>
@@ -106,10 +106,12 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
                 accessibilityRole="button"
                 accessibilityLabel="Edit note"
                 onPress={() => setEditing(true)}
-                hitSlop={8}
-                style={({ pressed }) => [{ padding: 8 }, pressed && styles.pressed]}
+                style={({ pressed }) => [
+                  { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.raised },
+                  pressed && styles.pressed,
+                ]}
               >
-                <Ionicons name="create-outline" size={22} color={colors.text} />
+                <Ionicons name="create-outline" size={20} color={colors.text} />
               </Pressable>
             )}
           </View>
@@ -124,7 +126,7 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
                 autoFocus
                 maxLength={NOTE_MAX_LENGTH}
                 placeholder="Bench height, seat position, grip…"
-                placeholderTextColor={colors.faint}
+                placeholderTextColor={colors.muted}
                 textAlignVertical="top"
                 style={[styles.field, { minHeight: 120, maxHeight: 240, fontFamily: styles.body.fontFamily }]}
               />
@@ -133,10 +135,10 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
                   {draft.length}/{NOTE_MAX_LENGTH}
                 </Text>
               ) : null}
-              {error ? <Text style={styles.inlineError}>{error}</Text> : null}
-              <View style={[styles.buttonRow, { justifyContent: 'flex-end' }]}>
-                <Button label="Cancel" variant="quiet" compact onPress={cancel} />
-                <Button label="Save" variant="primary" compact disabled={saving} onPress={save} />
+              {error ? <InlineError>{error}</InlineError> : null}
+              <View style={styles.buttonRow}>
+                <Button label="Cancel" onPress={cancel} style={{ flex: 1 }} />
+                <Button label="Save" variant="primary" disabled={saving} onPress={save} style={{ flex: 1 }} />
               </View>
             </>
           ) : (

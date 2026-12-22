@@ -1,14 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
 
+import { FillCapsule } from '@/components/FillCapsule';
 import { KeyboardAwareScroll, useRevealAboveKeyboard } from '@/components/KeyboardAwareScroll';
 import { NoteWindow } from '@/components/NoteWindow';
 import { RestTimerBar } from '@/components/RestTimerBar';
 import { SetField } from '@/components/SetField';
-import { Button, EmptyText, ErrorView } from '@/components/ui';
+import { Button, EmptyText, ErrorView, InlineError } from '@/components/ui';
 import {
   addSet,
   countIntensifiers,
@@ -45,6 +46,9 @@ export default function LogScreen() {
   /** The note window: closed, or open to read (Edit) or straight to editing (Write). */
   const [noteWindow, setNoteWindow] = useState<'closed' | 'read' | 'write'>('closed');
   const opened = useRef(false);
+  // Whether each set is done, as of the last time one of its fields was left. The screen doesn't reload on
+  // each save, so this stands in for the stored values until they change.
+  const [left, setLeft] = useState<Record<string, { stored: string; done: boolean }>>({});
 
   const { data, error, reload } = useFocusData(async () => {
     // Field edits save in the background; wait so the reload sees them.
@@ -59,6 +63,8 @@ export default function LogScreen() {
       d = await getLoggingData(db, workoutId, exerciseId);
     }
     setFocusId(takeFocusRequest());
+    const stored = new Set(d?.sets.map(storedValues));
+    setLeft((l) => Object.fromEntries(Object.entries(l).filter(([, v]) => stored.has(v.stored))));
     return d;
   }, [db, workoutId, exerciseId]);
 
@@ -156,49 +162,83 @@ export default function LogScreen() {
   }
 
   const lastTimeText = data.lastTime
-    ? `Last done ${formatDateShort(data.lastTime.date)} · ${plural(data.lastTime.sets.length, 'set')}`
+    ? `Last done ${formatDateShort(data.lastTime.date)}, ${plural(data.lastTime.sets.length, 'set')}`
     : 'No history for this variation yet';
+
+  const isDone = (set: NormalSetRow) =>
+    left[set.setId]?.stored === storedValues(set) ? left[set.setId].done : newlyDone(false, 'normal', set.reps, set.weight);
+  const nextSet = data.sets.find((s) => !isDone(s));
 
   const showWriteError = failedWrites.length > 0 || actionError;
 
   return (
     <View style={styles.screen}>
-      <Stack.Screen options={{ title: data.exerciseName }} />
-      {showWriteError ? (
-        <View style={{ backgroundColor: colors.surface, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Ionicons name="alert-circle" size={18} color={colors.negative} />
-          <Text style={[styles.body, { flex: 1 }]}>Last change was not saved.</Text>
-          {failedWrites.length > 0 ? <Button label="Retry" compact onPress={retryWrites} /> : null}
-        </View>
-      ) : null}
-      <KeyboardAwareScroll contentContainerStyle={styles.content}>
-        <View style={styles.card}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.label}>Variation</Text>
-              <Text style={styles.title}>{data.selectedVariationName}</Text>
-            </View>
+      <Stack.Screen
+        options={{
+          title: data.exerciseName,
+          headerRight: () => (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Variation options"
               accessibilityState={{ expanded: menuOpen }}
               onPress={() => setMenuOpen((o) => !o)}
-              hitSlop={8}
-              style={({ pressed }) => [{ padding: 10 }, pressed && styles.pressed]}
+              style={({ pressed }) => [{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }, pressed && styles.pressed]}
             >
-              <Ionicons name="ellipsis-vertical" size={22} color={colors.text} />
+              <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
             </Pressable>
-          </View>
-          <Text style={styles.small}>{lastTimeText}</Text>
+          ),
+        }}
+      />
+      {showWriteError ? (
+        <View
+          accessibilityLiveRegion="polite"
+          style={[styles.card, { marginHorizontal: 18, marginTop: 4, paddingVertical: 12, flexDirection: 'row', alignItems: 'center' }]}
+        >
+          <Ionicons name="alert-circle" size={20} color={colors.negative} />
+          <Text style={[styles.body, { flex: 1 }]}>Last change was not saved.</Text>
+          {failedWrites.length > 0 ? <Button label="Retry" compact onPress={retryWrites} /> : null}
+        </View>
+      ) : null}
+      {menuOpen ? (
+        <View style={[styles.card, { marginHorizontal: 18, marginTop: 4, padding: 8, gap: 4 }]}>
+          <Button
+            label="Swap"
+            icon="swap-horizontal"
+            variant="link"
+            style={{ alignItems: 'flex-start' }}
+            onPress={() => {
+              setMenuOpen(false);
+              router.push({ pathname: '/swap-variation', params: { workoutId, exerciseId } });
+            }}
+          />
+          <Button
+            label={data.selectedVariationNote === null ? 'Write' : 'Edit'}
+            icon={data.selectedVariationNote === null ? 'create-outline' : 'document-text-outline'}
+            variant="link"
+            style={{ alignItems: 'flex-start' }}
+            accessibilityLabel={data.selectedVariationNote === null ? 'Write a note' : 'Edit the note'}
+            onPress={() => {
+              setMenuOpen(false);
+              setNoteWindow(data.selectedVariationNote === null ? 'write' : 'read');
+            }}
+          />
+        </View>
+      ) : null}
+      <KeyboardAwareScroll contentContainerStyle={[styles.content, { paddingTop: 8 }]}>
+        <View>
+          <Text role="heading" aria-level={2} style={styles.panelTitle}>
+            {data.selectedVariationName}
+          </Text>
+          <Text style={[styles.muted, styles.number]}>{lastTimeText}</Text>
           {data.alsoLogged.length > 0 ? (
-            <Text style={styles.small}>
+            <Text style={[styles.muted, { marginTop: 4 }]}>
               Also logged this workout:{' '}
               {data.alsoLogged.map((v, i) => (
                 <Text key={v.variationId}>
                   {i > 0 ? ', ' : ''}
                   <Text
                     accessibilityRole="link"
-                    style={{ color: colors.text, fontFamily: fonts.semibold, textDecorationLine: 'underline' }}
+                    style={{ color: colors.action, fontFamily: fonts.medium, textDecorationLine: 'underline' }}
                     onPress={() => {
                       // The menu belongs to the variation on show.
                       setMenuOpen(false);
@@ -213,49 +253,27 @@ export default function LogScreen() {
           ) : null}
         </View>
 
-        {menuOpen ? (
-          <View style={[styles.card, { padding: 8, gap: 4 }]}>
-            <Button
-              label="Swap"
-              icon="swap-horizontal"
-              variant="link"
-              style={{ alignItems: 'flex-start' }}
-              onPress={() => {
-                setMenuOpen(false);
-                router.push({ pathname: '/swap-variation', params: { workoutId, exerciseId } });
-              }}
-            />
-            <Button
-              label={data.selectedVariationNote === null ? 'Write' : 'Edit'}
-              icon={data.selectedVariationNote === null ? 'create-outline' : 'document-text-outline'}
-              variant="link"
-              style={{ alignItems: 'flex-start' }}
-              accessibilityLabel={data.selectedVariationNote === null ? 'Write a note' : 'Edit the note'}
-              onPress={() => {
-                setMenuOpen(false);
-                setNoteWindow(data.selectedVariationNote === null ? 'write' : 'read');
-              }}
-            />
+        {data.sets.length > 0 ? (
+          <View>
+            {data.sets.map((set) => (
+              <SetBlock
+                key={set.setId}
+                set={set}
+                done={isDone(set)}
+                next={set === nextSet}
+                last={lastFor(set)}
+                focusId={focusId}
+                onLeave={(done) => setLeft((l) => ({ ...l, [set.setId]: { stored: storedValues(set), done } }))}
+                onSaveError={onSaveError}
+                onAddIntensifier={() => router.push({ pathname: '/intensifier', params: { workoutId, setId: set.setId } })}
+                onRemove={() => onRemoveSet(set)}
+                onRemoveIntensifier={(i) => run(() => removeIntensifier(db, i.intensifierId))}
+                onRest={(n) => rest.offer({ dayId: data.dayId, workoutId }, n)}
+                onFill={fillFor(set)}
+              />
+            ))}
           </View>
         ) : null}
-
-        {data.sets.map((set) => (
-          <SetBlock
-            // Remount when stored values or the unit change so fields show fresh values.
-            key={`${unit}:${set.setId}:${set.reps}:${set.weight}:${set.intensifiers.map((i) => `${i.reps}/${i.weight}`).join()}`}
-            set={set}
-            last={lastFor(set)}
-            focusId={focusId}
-            onSaveError={onSaveError}
-            onAddIntensifier={() =>
-              router.push({ pathname: '/intensifier', params: { workoutId, setId: set.setId } })
-            }
-            onRemove={() => onRemoveSet(set)}
-            onRemoveIntensifier={(i) => run(() => removeIntensifier(db, i.intensifierId))}
-            onRest={(n) => rest.offer({ dayId: data.dayId, workoutId }, n)}
-            onFill={fillFor(set)}
-          />
-        ))}
 
         {data.partnerSets.map((p) => (
           <View key={`${unit}:${p.setId}:${p.reps}:${p.weight}`} style={[styles.card, edge(colors.kinds.superset)]}>
@@ -272,7 +290,7 @@ export default function LogScreen() {
           </View>
         ))}
 
-        <Button label="Add set" icon="add" onPress={() => setAdding((a) => !a)} />
+        <Button label="Add set" variant="link" onPress={() => setAdding((a) => !a)} />
         {adding ? (
           <AddSetChooser
             onPick={(warmup) => {
@@ -328,6 +346,9 @@ function AddSetChooser({ onPick }: { onPick: (warmup: boolean) => void }) {
   );
 }
 
+/** What is stored for a set, to tell when it changed. */
+const storedValues = (set: NormalSetRow) => `${set.setId}:${set.reps}:${set.weight}`;
+
 /** "W1" for a warm-up, "Set 1" for a working set. */
 const setName = (set: { warmup: boolean; number: number }) => (set.warmup ? `W${set.number}` : `Set ${set.number}`);
 
@@ -336,11 +357,19 @@ const setName = (set: { warmup: boolean; number: number }) => (set.warmup ? `W${
  * the first time (SPEC.md 3.5 rest timer). Seeded from the stored values, so
  * a row that was already done never reports again.
  */
-function useRowDone(kind: RowKind, reps: number | null, weight: number | null, onDone?: () => void) {
+function useRowDone(
+  kind: RowKind,
+  reps: number | null,
+  weight: number | null,
+  onDone?: () => void,
+  /** Called each time a field is left, with whether the row counts as done now. */
+  onLeave?: (done: boolean) => void,
+) {
   const values = useRef({ reps, weight });
   const wasDone = useRef(newlyDone(false, kind, reps, weight));
   return (field: 'reps' | 'weight') => (value: number | null) => {
     values.current[field] = value;
+    onLeave?.(newlyDone(false, kind, values.current.reps, values.current.weight));
     if (newlyDone(wasDone.current, kind, values.current.reps, values.current.weight)) {
       wasDone.current = true;
       onDone?.();
@@ -348,59 +377,47 @@ function useRowDone(kind: RowKind, reps: number | null, weight: number | null, o
   };
 }
 
-/** Reps and weight side by side, each with its label above the field. */
+/** The reps and weight of an intensifier or superset row, each with its label above the field. */
 function FieldPair({
   setId,
   reps,
   weight,
   autoFocus,
-  onWeightChange,
-  onEdit,
   onSaveError,
-  kind = 'normal',
+  kind,
   onDone,
-  muted,
 }: {
   setId: string;
   reps: number | null;
   weight: number | null;
   autoFocus?: boolean;
-  onWeightChange?: (value: number | null) => void;
-  /** Called on any keystroke in either field. */
-  onEdit?: () => void;
   onSaveError: (retry: () => Promise<void>) => void;
-  kind?: RowKind;
+  kind: RowKind;
   /** Called once, when this row is done for the first time. */
   onDone?: () => void;
-  /** Lighter labels, for warm-up sets. */
-  muted?: boolean;
 }) {
   const { styles } = useTheme();
   const { unit } = useSettings();
   const left = useRowDone(kind, reps, weight, onDone);
-  const labelStyle = [styles.label, muted && { opacity: 0.7 }];
   return (
     <View style={{ flexDirection: 'row', gap: 10 }}>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text style={labelStyle}>Reps</Text>
+        <Text style={styles.label}>Reps</Text>
         <SetField
           setId={setId}
           field="reps"
           initial={reps}
           autoFocus={autoFocus}
-          onEdit={onEdit}
           onBlurValue={left('reps')}
           onSaveError={onSaveError}
         />
       </View>
       <View style={{ flex: 1, gap: 4 }}>
-        <Text style={labelStyle}>Weight ({unit})</Text>
+        <Text style={styles.label}>Weight ({unit})</Text>
         <SetField
           setId={setId}
           field="weight"
           initial={weight}
-          onValueChange={onWeightChange}
-          onEdit={onEdit}
           onBlurValue={left('weight')}
           onSaveError={onSaveError}
         />
@@ -438,9 +455,15 @@ function PartialRepsField({
 
 type SetBlockProps = {
   set: NormalSetRow;
+  /** It counts as done, so its capsule is filled. */
+  done: boolean;
+  /** The first set that isn't done, which is outlined. */
+  next: boolean;
   /** Last time's set in the same place (W1 with W1, Set 1 with Set 1), if there was one. */
   last: { reps: number | null; weight: number | null } | null;
   focusId: string | null;
+  /** One of the set's own fields was left; says whether the set now counts as done. */
+  onLeave: (done: boolean) => void;
   onSaveError: (retry: () => Promise<void>) => void;
   onAddIntensifier: () => void;
   onRemove: () => void;
@@ -451,114 +474,215 @@ type SetBlockProps = {
   onFill?: () => void;
 };
 
-/** A normal set: last time's numbers beside its name, its fields, then its intensifier rows. */
-function SetBlock({ set, last, focusId, onSaveError, onAddIntensifier, onRemove, onRemoveIntensifier, onRest, onFill }: SetBlockProps) {
+/** A normal set: its capsule, its intensifier rows, then last time's numbers and its actions. */
+function SetBlock(props: SetBlockProps) {
+  const { set, done, next, last, focusId, onLeave, onSaveError, onAddIntensifier, onRemove, onRemoveIntensifier, onRest, onFill } = props;
   const { styles, colors } = useTheme();
   const { unit } = useSettings();
-  // Tracked here, in the display unit, so partial-reps rows show the parent weight as it is typed.
-  const [parentWeight, setParentWeight] = useState(set.weight === null ? null : toDisplayWeight(set.weight, unit));
-  // Typing in the set hides "Use": the screen doesn't reload on each save, so stored values can't tell.
-  const [typed, setTyped] = useState(false);
+
+  // Everything typed starts again from the stored values when they or the unit change. The capsule itself stays, so its fill can move.
+  const valuesKey = `${unit}:${storedValues(set)}:${set.intensifiers.map((i) => `${i.reps}/${i.weight}`).join()}`;
+  const fresh = {
+    key: valuesKey,
+    // Typing in the set hides "Use last": the screen doesn't reload on each save, so stored values can't tell.
+    typed: false,
+    // In the display unit, so partial-reps rows show the parent weight as it is typed.
+    weight: set.weight === null ? null : toDisplayWeight(set.weight, unit),
+    errors: { reps: null, weight: null } as Record<'reps' | 'weight', string | null>,
+  };
+  const [local, setLocal] = useState(fresh);
+  if (local.key !== valuesKey) setLocal(fresh);
+
   // The rest comes after the set's last row: the set itself, or its last drop, partial or superset row.
   const rowCount = 1 + set.intensifiers.length;
   // Warm-ups never offer rest.
   const restAfter = (rowIndex: number) =>
     !set.warmup && offersRest(rowIndex, rowCount) ? () => onRest(set.number) : undefined;
 
+  const name = setName(set);
+  const lastText = last ? `${last.reps ?? '—'} × ${formatWeight(last.weight, unit)}` : null;
+  const errors = [local.errors.reps, local.errors.weight].filter((e) => e !== null);
+  const outline = errors.length > 0 ? colors.negative : next ? colors.primary : null;
+
   return (
-    // A warm-up is indented, with lighter labels.
-    <View style={[styles.card, set.warmup && { marginLeft: 16 }]}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+    <View>
+      <FillCapsule
+        fill={done ? 1 : 0}
+        trackColor={colors.surface}
+        fillColor={set.warmup ? colors.warmup : colors.logged}
+        radius={38}
+        style={{ flexDirection: 'row', alignItems: 'center', minHeight: next ? 76 : 66, paddingRight: 8 }}
+      >
         <Text
-          style={[styles.bodyStrong, { flex: 1, fontSize: 16 }]}
-          accessibilityLabel={set.warmup ? `Warm-up ${set.number}` : undefined}
+          style={[styles.rowTitle, styles.number, { minWidth: 58, textAlign: 'center' }]}
+          accessibilityLabel={`${set.warmup ? `Warm-up ${set.number}` : name}, ${done ? 'logged' : 'not logged'}`}
         >
-          {setName(set)}
+          {set.warmup ? name : set.number}
         </Text>
-        {last ? (
-          <Text style={[styles.small, styles.number]}>
-            Last {last.reps ?? '—'} × {formatWeight(last.weight, unit)} {unit}
-          </Text>
-        ) : null}
-        {last && onFill && !typed ? (
-          <Button
-            label="Use"
-            variant="link"
-            compact
-            accessibilityLabel={`Use last time's ${last.reps ?? '—'} × ${formatWeight(last.weight, unit)} ${unit} for ${setName(set)}`}
-            onPress={onFill}
+        <SetInputs
+          key={valuesKey}
+          set={set}
+          autoFocus={focusId === set.setId}
+          suffixColor={done ? colors.onBlueMuted : colors.muted}
+          onWeightChange={(weight) => setLocal((l) => ({ ...l, weight }))}
+          onEdit={() => setLocal((l) => ({ ...l, typed: true }))}
+          onError={(field, message) => setLocal((l) => ({ ...l, errors: { ...l.errors, [field]: message } }))}
+          onLeave={onLeave}
+          onSaveError={onSaveError}
+          onDone={restAfter(0)}
+        >
+          {last && onFill && !local.typed ? (
+            <Button
+              label="Use last"
+              variant="primary"
+              compact
+              accessibilityLabel={`Use last time's ${lastText} ${unit} for ${name}`}
+              onPress={onFill}
+            />
+          ) : null}
+        </SetInputs>
+        {outline ? (
+          <View
+            style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: 38, borderWidth: 2, borderColor: outline, pointerEvents: 'none' }}
           />
         ) : null}
-      </View>
-      <FieldPair
-        setId={set.setId}
-        reps={set.reps}
-        weight={set.weight}
-        autoFocus={focusId === set.setId}
-        onWeightChange={setParentWeight}
-        onEdit={() => setTyped(true)}
-        onSaveError={onSaveError}
-        onDone={restAfter(0)}
-        muted={set.warmup}
-      />
-      {set.intensifiers.map((i, index) => {
-        // Each kind has its own mark: a 3px edge and its label in the kind's colour.
-        const color = colors.kinds[i.type];
-        const label = i.type === 'drop' ? 'Drop set' : i.type === 'partial' ? 'Partial reps' : `Superset: ${i.partnerLabel}`;
-        return (
-          <View key={i.intensifierId} style={[{ marginLeft: 12, paddingLeft: 12, gap: 6 }, edge(color)]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={[styles.bodyStrong, { color, flex: 1 }]} numberOfLines={1}>
-                {label}
-              </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${label}`}
-                onPress={() => onRemoveIntensifier(i)}
-                hitSlop={8}
-                style={{ padding: 4 }}
-              >
-                <Ionicons name="close" size={18} color={colors.faint} />
-              </Pressable>
-            </View>
-            {i.type === 'partial' ? (
-              // Partial reps have no weight field: they use the parent set's weight.
-              <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <Text style={styles.label}>Reps</Text>
-                  <PartialRepsField
+      </FillCapsule>
+      {errors.map((e) => (
+        <View key={e} style={{ paddingTop: 5, paddingHorizontal: 4 }}>
+          <InlineError>{e}</InlineError>
+        </View>
+      ))}
+      {set.intensifiers.length > 0 ? (
+        <View key={valuesKey} style={[styles.card, { marginTop: 8, marginLeft: 34 }]}>
+          {set.intensifiers.map((i, index) => {
+            // Each kind has its own mark: a 3px edge and its label in the kind's colour.
+            const color = colors.kinds[i.type];
+            const label = i.type === 'drop' ? 'Drop set' : i.type === 'partial' ? 'Partial reps' : `Superset: ${i.partnerLabel}`;
+            return (
+              <View key={i.intensifierId} style={[{ marginLeft: 12, paddingLeft: 12, gap: 6 }, edge(color)]}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                  <Text style={[styles.bodyStrong, { color, flex: 1 }]} numberOfLines={1}>
+                    {label}
+                  </Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`Remove ${label}`}
+                    onPress={() => onRemoveIntensifier(i)}
+                    hitSlop={8}
+                    style={{ padding: 4 }}
+                  >
+                    <Ionicons name="close" size={18} color={colors.muted} />
+                  </Pressable>
+                </View>
+                {i.type === 'partial' ? (
+                  // Partial reps have no weight field: they use the parent set's weight.
+                  <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}>
+                    <View style={{ flex: 1, gap: 4 }}>
+                      <Text style={styles.label}>Reps</Text>
+                      <PartialRepsField
+                        setId={i.childSetId}
+                        reps={i.reps}
+                        autoFocus={focusId === i.childSetId}
+                        onSaveError={onSaveError}
+                        onDone={restAfter(index + 1)}
+                      />
+                    </View>
+                    <View style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
+                      <Text style={[styles.muted, styles.number]}>
+                        at {local.weight === null ? '—' : formatNumber(local.weight)} {unit}
+                      </Text>
+                    </View>
+                  </View>
+                ) : (
+                  <FieldPair
                     setId={i.childSetId}
                     reps={i.reps}
+                    weight={i.weight}
                     autoFocus={focusId === i.childSetId}
                     onSaveError={onSaveError}
+                    kind={i.type}
                     onDone={restAfter(index + 1)}
                   />
-                </View>
-                <View style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}>
-                  <Text style={[styles.muted, styles.number]}>
-                    at {parentWeight === null ? '—' : formatNumber(parentWeight)} {unit}
-                  </Text>
-                </View>
+                )}
               </View>
-            ) : (
-              <FieldPair
-                setId={i.childSetId}
-                reps={i.reps}
-                weight={i.weight}
-                autoFocus={focusId === i.childSetId}
-                onSaveError={onSaveError}
-                kind={i.type}
-                onDone={restAfter(index + 1)}
-              />
-            )}
-          </View>
-        );
-      })}
-      <View style={[styles.buttonRow, { justifyContent: 'space-between' }]}>
+            );
+          })}
+        </View>
+      ) : null}
+      <View
+        style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 16, minHeight: 33, paddingLeft: 22, paddingRight: 14 }}
+      >
+        <Text style={[styles.muted, styles.number, { flexGrow: 1, fontSize: 13 }]}>{lastText ? `Last ${lastText}` : ''}</Text>
         {/* Warm-ups have no intensifiers. */}
-        {set.warmup ? <View /> : <Button label="Intensifier" icon="add" variant="link" compact onPress={onAddIntensifier} />}
-        <Button label="Remove set" icon="trash-outline" variant="quiet" compact onPress={onRemove} />
+        {set.warmup ? null : <SetAction label="+ Intensifier" accessibilityLabel="Intensifier" onPress={onAddIntensifier} />}
+        <SetAction label="Remove set" onPress={onRemove} />
       </View>
     </View>
+  );
+}
+
+/** A small text action under a set. */
+function SetAction({ label, accessibilityLabel, onPress }: { label: string; accessibilityLabel?: string; onPress: () => void }) {
+  const { styles, colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      // Reaches up into the empty edge of the capsule, for a 44-point touch area.
+      hitSlop={{ top: 11, left: 8, right: 8 }}
+      style={({ pressed }) => [{ minHeight: 33, justifyContent: 'center' }, pressed && styles.pressed]}
+    >
+      <Text style={{ fontFamily: fonts.medium, fontSize: 13, lineHeight: 18, color: colors.action }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** The reps and weight inputs inside a set's capsule, with "Use last" (the children) after them. */
+function SetInputs({
+  set,
+  autoFocus,
+  suffixColor,
+  onWeightChange,
+  onEdit,
+  onError,
+  onLeave,
+  onSaveError,
+  onDone,
+  children,
+}: {
+  set: NormalSetRow;
+  autoFocus: boolean;
+  suffixColor: string;
+  onWeightChange: (value: number | null) => void;
+  /** Called on any keystroke in either field. */
+  onEdit: () => void;
+  onError: (field: 'reps' | 'weight', message: string | null) => void;
+  onLeave: (done: boolean) => void;
+  onSaveError: (retry: () => Promise<void>) => void;
+  /** Called once, when the set is done for the first time. */
+  onDone?: () => void;
+  children: ReactNode;
+}) {
+  const left = useRowDone('normal', set.reps, set.weight, onDone, onLeave);
+  const field = (name: 'reps' | 'weight') => ({
+    setId: set.setId,
+    field: name,
+    initial: set[name],
+    onEdit,
+    onBlurValue: left(name),
+    onSaveError,
+    capsule: { suffixColor, onError: (message: string | null) => onError(name, message) },
+  });
+  return (
+    <>
+      <View style={{ width: '28%' }}>
+        <SetField {...field('reps')} autoFocus={autoFocus} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <SetField {...field('weight')} onValueChange={onWeightChange} />
+      </View>
+      {children}
+    </>
   );
 }
