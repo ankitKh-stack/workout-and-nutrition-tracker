@@ -49,12 +49,12 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
 - The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
-- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title with the weekday and date above it ("FRIDAY, OCTOBER 30"), following the reference screenshots.
+- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title with a grey line under it (the weekday and date unless the screen gives its own).
 - The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
 - Modal screens (presented over the current screen, dismissed with Cancel or the system back gesture): Name Your Day (3.2), Add exercise (3.4), Intensifier picker (3.6), Variation swap (3.7).
-- Every screen follows the loose visual inspiration: items are presented as a vertical list, each row has one clear entry field or one clear button, and density is similar to a typical tracking app (several rows visible at once). No colours, fonts or spacing values are specified; use the platform defaults or plain styles.
+- Every screen follows the loose visual inspiration: items are presented as a vertical list, each row has one clear entry field or one clear button, and density is similar to a typical tracking app (several rows visible at once). Colours, type and spacing follow the Fill-up mockups.
 - Every screen reads its data from storage when it gains focus, so that a change made on one screen is visible on any other screen the next time it is shown, with no manual refresh. The screen in front also reloads when the app comes back to the foreground, so a screen left open while the phone was locked shows current data.
 
 ---
@@ -722,7 +722,7 @@ Relation: settings are global to the app and link to no other record. Added in s
 
 **Rules for drawing:**
 - Use one progress colour in five steps from faintest (zero volume) to darkest (Level 4), plus a separate neutral colour for "no workout". The exact colour values are left to the builder; the only requirements are that each of the six shades is visibly different from its neighbours and that they get darker in the order of the table.
-- In the dark theme the scale runs from dim to bright green instead (the brightest square is Level 4), because "more intense" reads as brighter on a dark background. The level order and bands are unchanged.
+- In the dark theme the scale runs from dim to bright blue instead (the brightest square is Level 4), because "more intense" reads as brighter on a dark background. The level order and bands are unchanged.
 - Band edges are exact: 24.9% is Level 1, 25% is Level 2, 49.9% is Level 2, 50% is Level 3, 99.9% is Level 3, 100% is Level 4.
 - If one date has several completed workouts, the square shows the darkest level among them, and the detail area lists each one (see section 9).
 - Shades are recomputed every time the Calendar gains focus, so finishing, renaming or deleting is reflected the next time the Calendar is shown.

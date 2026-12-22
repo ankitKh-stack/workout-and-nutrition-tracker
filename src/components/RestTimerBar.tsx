@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, Text, View } from 'react-native';
 
 import { FillCapsule } from '@/components/FillCapsule';
-import { formatClock, remainingSeconds } from '@/domain/restTimer';
+import { formatClock, remainingSeconds, REST_STEP_SECONDS } from '@/domain/restTimer';
 import { useRestTimer } from '@/lib/restTimer';
 import { fonts } from '@/theme/palette';
 import { useSettings, useTheme } from '@/theme/settings';
@@ -28,9 +28,14 @@ export function RestTimerBar({ dayId }: { dayId: string }) {
   }, [countdown]);
 
   // What a full capsule stands for: the rest length, or more once +15s has gone past it.
+  // shortcut: a screen opened after that starts from the time left then; move this to RestTimerProvider if it shows.
   const [full, setFull] = useState<{ countdown: typeof countdown; ms: number }>({ countdown: null, ms: 0 });
   if (full.countdown !== countdown) {
-    setFull({ countdown, ms: countdown ? Math.max(full.ms, restSeconds * 1000, countdown.endsAt - Date.now()) : 0 });
+    // −15s and +15s move the end by whole steps; anything else is a new rest.
+    const adjusted =
+      countdown && full.countdown && (countdown.endsAt - full.countdown.endsAt) % (REST_STEP_SECONDS * 1000) === 0;
+    const left = countdown ? countdown.endsAt - Date.now() : 0;
+    setFull({ countdown, ms: Math.max(adjusted ? full.ms : restSeconds * 1000, left) });
   }
 
   const mine = <T extends { owner: { dayId: string } }>(x: T | null) => (x && x.owner.dayId === dayId ? x : null);

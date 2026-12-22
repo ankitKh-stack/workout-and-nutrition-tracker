@@ -41,7 +41,7 @@ export function makeStyles(c: Palette) {
     },
     buttonCompact: { minHeight: 36, paddingVertical: 7, paddingHorizontal: 14 },
     /** A button that is only an icon. */
-    buttonRound: { minHeight: 44, paddingVertical: 0, backgroundColor: c.raised },
+    buttonIconOnly: { minHeight: 44, paddingVertical: 0, backgroundColor: c.raised },
     buttonPrimary: { backgroundColor: c.primary },
     buttonDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.negative },
     buttonLink: { backgroundColor: 'transparent', paddingHorizontal: 6, minHeight: 36 },

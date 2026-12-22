@@ -49,7 +49,7 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
       hitSlop={compact || variant === 'link' || variant === 'quiet' ? 4 : undefined}
       style={({ pressed }) => [
         styles.button,
-        !label && styles.buttonRound,
+        !label && styles.buttonIconOnly,
         compact && styles.buttonCompact,
         variant === 'primary' && styles.buttonPrimary,
         variant === 'danger' && styles.buttonDanger,
