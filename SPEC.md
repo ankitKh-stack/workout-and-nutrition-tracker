@@ -49,7 +49,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
 - The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
-- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title. More still has a grey line under it until they are redesigned.
+- Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title.
 - The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
@@ -142,7 +142,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - **Resume:** when the day's last workout was finished within the last 30 minutes and none is in progress, a "Resume workout finished 18:05" button appears above "Start workout". It puts that workout back in progress with all its sets, as if Finish had not been tapped. If the 30 minutes run out while the screen is open, tapping it shows "This workout ended more than 30 minutes ago, so it can no longer be resumed." and the button disappears.
 - **Auto-end:** a workout in progress with no activity (a set or intensifier added, edited or removed, a variation swapped, or the workout resumed) for over an hour is ended automatically the next time any screen loads, including when the app comes back to the foreground. It is saved as finished at its last activity, so it is already past the resume window. A workout with nothing typed into any set is discarded instead of being saved with zero volume. (Reason: nothing runs in the background while the app is closed, so the check happens on the next read; an accidentally started workout should not leave a zero-volume date on the calendar.) "Finish workout" also checks first: if the workout has already ended this way, nothing is changed and the screen shows "This workout already ended on its own after an hour with no activity."
 - **Rest timer:** a running rest countdown for this day (3.5) shows as a draining capsule under the Start/Finish button, just above the tab bar. Finishing the workout clears it and cancels its alert.
-- **Personal records:** after a successful Finish, a card at the top lists the sets that beat last time: "🏆 2 PRs this workout", then one line per set, "Bench Set 2 · 8 × 70 kg (was 5 × 70)". A set is a PR when its reps × weight is higher than the same set number's on the same variation in the last completed workout that had that variation (the set the "Last" line shows while logging, 3.5). A tie is not a PR; drop, partial and superset rows don't count; a set with no set at that number last time, or with an empty value on either side, can't be one. No PRs means no card. × closes it, and it is gone after leaving the screen, starting or resuming.
+- **Personal records:** after a successful Finish, a panel at the top lists the sets that beat last time: "🏆 2 PRs this workout", then one line per set, "Bench Set 2 · 8 × 70 kg (was 5 × 70)". A set is a PR when its reps × weight is higher than the same set number's on the same variation in the last completed workout that had that variation (the set the "Last" line shows while logging, 3.5). A tie is not a PR; drop, partial and superset rows don't count; a set with no set at that number last time, or with an empty value on either side, can't be one. No PRs means no panel. × closes it, and it is gone after leaving the screen, starting or resuming.
 - Tap an exercise row while a workout is in progress → opens Exercise logging (3.5) for that exercise.
 - Tap an exercise row while no workout is in progress → opens Exercise history (3.11), read-only. No workout is started and nothing is written. (Reason: the user often wants to check what they lifted last time without starting a workout; workouts start only from the "Start workout" button.)
 - Tap "Finish workout":
@@ -240,10 +240,10 @@ These terms are used throughout the spec. They are defined for a reader who has 
 - "Swap" → opens Variation swap (3.7).
 - "Write" / "Edit" → opens the note window for the selected variation:
   - **What a note is for:** setup details that reps and weight can't hold, such as "bench at notch 3, seat 2". There is one note per variation, and it carries over from workout to workout until edited. Swapping variation shows the other variation's own note.
-  - **The window:** a small card over the dimmed screen, titled with the variation's name. "Write" opens it ready to type, with the keyboard up. "Edit" opens it showing the note, with a pen button that turns the text into an editable box.
+  - **The window:** a small panel over the dimmed screen, titled with the variation's name. "Write" opens it ready to type, with the keyboard up. "Edit" opens it showing the note, with a pen button that turns the text into an editable box.
   - **Editing:** plain text with line breaks, up to 500 characters. A "n/500" counter appears from 450 characters, and typing stops at 500. The box has "Cancel" and "Save" buttons, and the keyboard never covers the box or the buttons.
   - **Saving:** only "Save" writes. The text is trimmed; saving it empty removes the note, closes the window, and the menu shows "Write" again. If saving fails, the window stays open with "Could not save the note. Try again."
-  - **Leaving with unsaved changes:** tapping outside the card, Android Back or Cancel first asks "Discard changes? Your changes to this note will be lost." With no unsaved changes, tapping outside or Back simply closes it.
+  - **Leaving with unsaved changes:** tapping outside the panel, Android Back or Cancel first asks "Discard changes? Your changes to this note will be lost." With no unsaved changes, tapping outside or Back simply closes it.
   - **Not workout activity:** a note is not workout activity for auto-end (3.3), but it does move the day to the top of Home like any other change inside it (3.1).
 - Tap "Also logged this workout" → switches to that variation; its sets from this workout reappear.
 
@@ -425,15 +425,15 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.10 More (settings)
 
-**Summary:** Four tiles that open History, Daily targets, My foods and Backup, then one Settings card. Settings take effect immediately on every screen and are remembered after a restart. Switching the unit changes how weights are shown and typed; it never changes stored data.
+**Summary:** Four tiles that open History, Daily targets, My foods and Backup, then one Settings panel. Settings take effect immediately on every screen and are remembered after a restart. Switching the unit changes how weights are shown and typed; it never changes stored data.
 
-**What the user sees:** Large title "More" with "History, settings and your data" under it, then the tiles, each with its current value: History ("24 workouts"), Daily targets ("2,400 kcal", "Macros only" or "Not set"), My foods ("12 saved") and Backup ("Last 11 Nov" or "No backup yet"). The Settings card has Theme (Light | Dark), Weight (kg | lb), Rest between sets and App updates (phone only).
+**What the user sees:** Large title "More", then the tiles, two by two, each with its current value: History ("24 workouts"), Daily targets ("2,400 kcal", "Macros only" or "Not set"), My foods ("12 saved") and Backup ("Last 11 Nov" or "No backup yet"). The Settings panel has Theme (Light | Dark), Weight (kg | lb), Rest between sets and App updates (phone only).
 
 **Rest between sets:** "− 2:00 +", in 15-second steps from 0:30 to 5:00. When notification permission was denied, the row also says "Notifications are off, so it only vibrates while the app is open."
 
 **Daily targets:** its own screen with the four target fields (3.9). "Set targets" on Nutrition opens it too.
 
-**Backup:** its own screen, showing counts of days, exercises, completed workouts and sets logged in them, with "Stored only on this phone. Nothing is uploaded." Below it: "Last backup 11 Nov 2026" (or "No backup yet"), "Back up" and "Export CSV" side by side, and "Restore from backup". Nothing leaves the phone unless the user taps one and picks where in the share sheet; there are no automatic backups or reminders. On web the three are replaced by "Backup and export work in the phone app."
+**Backup:** its own screen, showing counts of days, exercises, completed workouts and sets logged in them, with "Stored only on this phone. Nothing is uploaded." Below it: "Last backup 11 Nov 2026" (or "No backup yet"), "Back up" and "Export CSV" (side by side where they fit), and "Restore from backup". Nothing leaves the phone unless the user taps one and picks where in the share sheet; there are no automatic backups or reminders. On web the three are replaced by "Backup and export work in the phone app."
 - **Back up:** records the backup time, copies the whole database (every table, setting and note, plus any workout in progress) into `workout-backup-YYYY-MM-DD.db` and opens the share sheet (Drive, Files, email…).
 - **Export CSV:** `workouts-YYYY-MM-DD.csv` through the share sheet: a header `date,day,exercise,variation,set,type,reps,weight,unit,note`, then one row per set row of every finished workout, oldest first, in exercise and set order. `set` is "W1" or "Set 1" (intensifier rows repeat their set's); `type` is working, warm-up, drop, partial or superset; weights are in the chosen unit, empty for partial reps; `note` is the variation's note. Fields with commas, quotes or line breaks are quoted.
 - **Restore from backup:** pick a file. A file that is not a backup from this app shows "This file isn't a backup from this app."; one from a newer app version shows "This backup is from a newer version of the app. Update the app first." Otherwise: "Replace everything on this phone with the backup from 11 Nov 2026? This includes any workout in progress and can't be undone." On Restore the backup replaces all data in one step, older backups are upgraded by the normal migrations (section 6), settings reload, any rest timer is cleared and the app returns to Home. Errors show "Could not back up / export / restore. Nothing was changed."
@@ -451,9 +451,9 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **What the user sees:**
 - Header: the exercise name.
-- When the exercise has more than one variation: a row of pill chips, one per variation, with the current variation selected. Tapping a chip shows that variation's history; it does not change which variation the next workout opens on.
-- When the selected variation has a note: a "Note" card showing it (up to 3 lines). Tapping it opens the same note window as on the logging screen (3.5), where the note can be read and edited. No note means no card.
-- Up to the 5 most recent completed workouts that logged sets on the selected variation, newest first. Each is a card with the date ("23 Oct 2026"), the volume of that variation in that workout ("Volume 920 kg", superset partner rows excluded because they belong to the other exercise), and each set ("Set 1   10 × 60 kg") followed by its intensifier rows, indented and named, with no colour of their own ("Drop set  8 × 40 kg", "Partial reps  4 at 60 kg", "Superset: Triceps pushdown  12 × 25 kg").
+- When the exercise has more than one variation: a segmented control, one part per variation, with the current variation selected. Tapping a part shows that variation's history; it does not change which variation the next workout opens on.
+- When the selected variation has a note: a "Note" panel showing it (up to 3 lines). Tapping it opens the same note window as on the logging screen (3.5), where the note can be read and edited. No note means no panel.
+- Up to the 5 most recent completed workouts that logged sets on the selected variation, newest first. Each is a panel with the date ("23 Oct 2026"), the volume of that variation in that workout ("920 kg volume", superset partner rows excluded because they belong to the other exercise), and each set ("Set 1   10 × 60 kg") followed by its intensifier rows, indented and named, with no colour of their own ("Drop set  8 × 40 kg", "Partial reps  4 at 60 kg", "Superset: Triceps pushdown  12 × 25 kg").
 - A closing hint: "To log sets, tap Start workout on the day screen."
 
 **Empty state:** "No logged workouts for this variation yet."
@@ -466,12 +466,12 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 ### 3.12 History (recent workouts)
 
-**Summary:** Opened from the History row on More (3.10). It lists the most recent completed workouts across all days, newest first, so the user can look back at what they did without going through each day.
+**Summary:** Opened from the History tile on More (3.10). It lists the most recent completed workouts across all days, newest first, so the user can look back at what they did without going through each day.
 
 **What the user sees:**
 - Header "History" with a back arrow to More.
-- Up to the 50 most recent completed workouts. Each row shows the day's name, "28 Oct 2026 · 18:05 · 1,860 kg", the change versus the previous workout of the same day ("Up 18% on 21 Oct", in the data hue for growth and grey for a drop or zero), and a small square in that workout's calendar shade.
-- Tapping a row opens the past workout: its date with start and finish time, its volume and change, then one card per exercise variation with each set and its intensifier rows, shown as in Exercise history (3.11). Superset partner rows appear under the set they were paired with.
+- Up to the 50 most recent completed workouts, as rows in one panel. Each row shows the day's name, "28 Oct 2026 · 18:05 · 1,860 kg", the change versus the previous workout of the same day ("Up 18% on 21 Oct", in blue for growth and grey for a drop or zero), and a small capsule in that workout's calendar shade.
+- Tapping a row opens the past workout: its date with start and finish time, its volume and change, then one panel per exercise variation with each set and its intensifier rows, shown as in Exercise history (3.11). Superset partner rows appear under the set they were paired with.
 
 **Empty state:** "No workouts yet. Finish a workout and it shows up here."
 
@@ -745,7 +745,7 @@ The prototype must not include the following. Each is excluded for the reason gi
 | Backend services, servers, cloud sync or a built cloud backup | Data lives on the phone for the prototype; section 6 only describes where a backup would fit later. |
 | User accounts, login, sign-up, passwords | Not needed for on-device data and adds work that does not prove the workout loop. |
 | Billing, subscriptions, payments, ads | Not part of proving the prototype. |
-| Polished visual design beyond the light/dark palettes (custom fonts, logo, animations) | The prototype proves behaviour first; layout follows the reference screenshots loosely. |
+| Visual design beyond the Fill-up look (a logo, colour themes other than light and dark, animation other than the moving fills) | The look is settled in `docs/design/fill-up`; more would not help log a workout. |
 | A built-in exercise library or preset exercise lists | The user creates exercises by typing a name; presets were not requested. |
 | Intensifiers other than drop set, partial reps and superset, or user-defined intensifier types | The settled decision is exactly three intensifiers. |
 | Workout timers, reminders, and notifications other than the rest timer's alert (3.5) | Not requested. |

@@ -26,7 +26,7 @@ export default function MoreScreen() {
 
   return (
     <View style={styles.screen}>
-      <PageHeader title="More" subtitle="History, settings and your data" />
+      <PageHeader title="More" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           <Tile icon="time-outline" title="History" detail={summary && plural(summary.workouts, 'workout')} href="/more/history" />
@@ -113,7 +113,7 @@ export default function MoreScreen() {
             />
           ) : null}
         </CardList>
-        <Text style={[styles.small, { textAlign: 'center' }]}>Stored only on this phone. Nothing is uploaded.</Text>
+        <Text style={[styles.rowSubtitle, { textAlign: 'center' }]}>Stored only on this phone. Nothing is uploaded.</Text>
       </ScrollView>
     </View>
   );
@@ -125,12 +125,12 @@ function Tile({ icon, title, detail, href }: { icon: IconName; title: string; de
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(href)}
-      style={({ pressed }) => [styles.card, { flex: 1, minHeight: 108, justifyContent: 'space-between' }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { flex: 1, minHeight: 112, paddingVertical: 16, paddingHorizontal: 18, justifyContent: 'space-between' }, pressed && styles.pressed]}
     >
-      <Ionicons name={icon} size={22} color={colors.text} />
+      <Ionicons name={icon} size={22} color={colors.primary} />
       <View>
         <Text style={styles.rowTitle}>{title}</Text>
-        <Text style={[styles.rowSubtitle, styles.number]}>{detail ?? ' '}</Text>
+        <Text style={[styles.muted, styles.number]}>{detail ?? ' '}</Text>
       </View>
     </Pressable>
   );

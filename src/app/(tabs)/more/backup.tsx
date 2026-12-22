@@ -73,8 +73,8 @@ export default function BackupScreen() {
 
   const stat = (label: string, value: number | undefined) => (
     <View style={{ flex: 1, gap: 2 }}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.title, styles.number]}>{value === undefined ? '—' : formatNumber(value)}</Text>
+      <Text style={styles.muted}>{label}</Text>
+      <Text style={[styles.panelTitle, styles.number]}>{value === undefined ? '—' : formatNumber(value)}</Text>
     </View>
   );
 
@@ -90,19 +90,19 @@ export default function BackupScreen() {
           {stat('Workouts', summary?.workouts)}
           {stat('Sets logged', summary?.sets)}
         </View>
-        <Text style={styles.small}>Stored only on this phone. Nothing is uploaded.</Text>
+        <Text style={styles.muted}>Stored only on this phone. Nothing is uploaded.</Text>
         {Platform.OS === 'web' ? (
-          <Text style={styles.small}>Backup and export work in the phone app.</Text>
+          <Text style={styles.muted}>Backup and export work in the phone app.</Text>
         ) : (
           <>
-            <Text style={styles.small}>
+            <Text style={styles.muted}>
               {summary?.lastBackup
                 ? `Last backup ${formatDateLong(localDateString(new Date(summary.lastBackup)))}`
                 : 'No backup yet'}
             </Text>
-            <View style={styles.buttonRow}>
-              <Button label="Back up" icon="cloud-upload-outline" onPress={onBackUp} disabled={working} style={{ flex: 1 }} />
-              <Button label="Export CSV" icon="document-text-outline" onPress={onExport} disabled={working} style={{ flex: 1 }} />
+            <View style={[styles.buttonRow, { flexWrap: 'wrap' }]}>
+              <Button label="Back up" icon="cloud-upload-outline" onPress={onBackUp} disabled={working} style={{ flexGrow: 1 }} />
+              <Button label="Export CSV" icon="document-text-outline" onPress={onExport} disabled={working} style={{ flexGrow: 1 }} />
             </View>
             <Button label="Restore from backup" icon="refresh" variant="link" onPress={onRestore} disabled={working} />
             {dataError ? <InlineError>{dataError}</InlineError> : null}

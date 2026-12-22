@@ -432,7 +432,7 @@ function AttachedCapsule({
             accessibilityLabel={`${label}, ${done ? 'logged' : 'not logged'}`}
             style={[
               styles.bodyStrong,
-              { fontSize: 13, lineHeight: 18, minWidth: 86 },
+              { fontSize: 13, lineHeight: 18, minWidth: 86, paddingRight: 4 },
               // The other exercise's name needs the whole line.
               kind === 'superset' && { width: '100%', marginTop: 10, marginBottom: -6 },
             ]}
@@ -688,7 +688,7 @@ function SetInputs({
   });
   return (
     <>
-      <View style={{ width: '28%' }}>
+      <View style={{ width: '28%', paddingRight: 4 }}>
         <SetField {...field('reps')} initial={reps} autoFocus={autoFocus} />
       </View>
       <View style={{ flex: 1, minWidth: small ? 64 : 80 }}>

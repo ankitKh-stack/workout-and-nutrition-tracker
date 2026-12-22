@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { ScrollView, Text, View } from 'react-native';
 
-import { Chevron, ErrorView, ListRow } from '@/components/ui';
+import { CardList, CardRow, Chevron, ErrorView, ShadeCapsule } from '@/components/ui';
 import { getCalendarWorkouts } from '@/data/repository';
 import { isGrowth } from '@/domain/progress';
 import { formatChange, formatDateLong, formatTime, formatWeight } from '@/lib/format';
@@ -30,27 +30,27 @@ export default function HistoryScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       {data && data.length === 0 ? (
         <View style={styles.card}>
-          <Text style={styles.bodyStrong}>No workouts yet</Text>
+          <Text style={styles.rowTitle}>No workouts yet</Text>
           <Text style={styles.muted}>Finish a workout and it shows up here.</Text>
         </View>
       ) : null}
-      {data?.map((w) => (
-        <ListRow
-          key={w.id}
-          title={w.dayName}
-          subtitle={`${formatDateLong(w.date)} · ${formatTime(w.startedAt)} · ${formatWeight(w.volume, unit)} ${unit}`}
-          right={
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ width: 20, height: 20, borderRadius: 5, backgroundColor: colors.shades[w.progress.level] }} />
-              <Chevron />
-            </View>
-          }
-          status={formatChange(w.progress.result)}
-          // Growth in the data hue, a drop or zero in grey, as on the Calendar.
-          statusColor={isGrowth(w.progress.result) ? colors.accent : colors.faint}
-          onPress={() => router.push({ pathname: '/more/history/[workoutId]', params: { workoutId: w.id } })}
-        />
-      ))}
+      {data?.length ? (
+        <CardList>
+          {data.map((w) => (
+            <CardRow
+              key={w.id}
+              left={<ShadeCapsule level={w.progress.level} />}
+              title={w.dayName}
+              subtitle={`${formatDateLong(w.date)} · ${formatTime(w.startedAt)} · ${formatWeight(w.volume, unit)} ${unit}`}
+              right={<Chevron />}
+              status={formatChange(w.progress.result)}
+              // Growth in blue, a drop or zero in grey.
+              statusColor={isGrowth(w.progress.result) ? colors.action : colors.muted}
+              onPress={() => router.push({ pathname: '/more/history/[workoutId]', params: { workoutId: w.id } })}
+            />
+          ))}
+        </CardList>
+      ) : null}
     </ScrollView>
   );
 }

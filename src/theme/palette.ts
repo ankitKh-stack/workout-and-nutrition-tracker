@@ -54,12 +54,6 @@ export type Palette = {
   /** Text on the timer, and the fill of its buttons. */
   onRest: string;
   restButtonText: string;
-
-  // Old roles, kept until every screen has moved to the new ones (issue #34 removes them).
-  /** Use `muted`. */
-  faint: string;
-  /** Use `action`. */
-  accent: string;
 };
 
 export const palettes: Record<ThemeName, Palette> = {
@@ -93,8 +87,6 @@ export const palettes: Record<ThemeName, Palette> = {
     restFill: '#2b567f',
     onRest: '#ffffff',
     restButtonText: '#13283d',
-    faint: '#54687c',
-    accent: '#1a56a8',
   },
   dark: {
     background: '#0e1a27',
@@ -126,13 +118,18 @@ export const palettes: Record<ThemeName, Palette> = {
     restFill: '#3a6596',
     onRest: '#eef4fa',
     restButtonText: '#13283d',
-    faint: '#a3b5c7',
-    accent: '#8dbcfa',
   },
 };
 
 /** Drawn over the camera, which looks the same in both themes. */
 export const cameraColors = { ground: '#0c1826', shade: 'rgba(12, 24, 38, 0.8)', text: '#ffffff' } as const;
+
+/** A shade's capsule. Zero volume is an empty capsule, told apart by its outline. */
+export const shadeStyle = (c: Palette, level: ShadeLevel) => ({
+  backgroundColor: c.shades[level === 'zero' ? 'none' : level],
+  borderWidth: level === 'zero' ? 1.5 : 0,
+  borderColor: c.zeroOutline,
+});
 
 /** Text colour that stays readable (4.5:1) on a calendar shade. */
 export function onShade(level: ShadeLevel, theme: ThemeName): string {

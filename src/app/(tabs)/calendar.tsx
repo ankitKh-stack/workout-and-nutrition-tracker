@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
-import { ErrorView, PageHeader } from '@/components/ui';
+import { ErrorView, PageHeader, ShadeCapsule } from '@/components/ui';
 import { getCalendarWorkouts, type CalendarWorkout } from '@/data/repository';
 import { darkerLevel, type ShadeLevel } from '@/domain/progress';
 import {
@@ -17,7 +17,7 @@ import {
   plural,
 } from '@/lib/format';
 import { useFocusData } from '@/lib/useFocusData';
-import { fonts, onShade } from '@/theme/palette';
+import { fonts, onShade, shadeStyle } from '@/theme/palette';
 import { useSettings, useTheme } from '@/theme/settings';
 
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -76,12 +76,6 @@ export default function CalendarScreen() {
 
   const levelFor = (date: string): ShadeLevel =>
     (byDate.get(date) ?? []).reduce<ShadeLevel>((acc, w) => darkerLevel(acc, w.progress.level), 'none');
-  // Zero volume is an empty capsule, told apart by its outline.
-  const shade = (l: ShadeLevel) => ({
-    backgroundColor: colors.shades[l === 'zero' ? 'none' : l],
-    borderWidth: l === 'zero' ? 1.5 : 0,
-    borderColor: colors.zeroOutline,
-  });
 
   const selectedWorkouts = selected
     ? [...(byDate.get(selected) ?? [])].sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
@@ -162,7 +156,7 @@ export default function CalendarScreen() {
                         borderRadius: 21,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        ...shade(level),
+                        ...shadeStyle(colors, level),
                         opacity: future ? 0.45 : 1,
                         boxShadow: isSelected ? `0 0 0 2px ${colors.surface}, 0 0 0 4px ${colors.text}` : undefined,
                       }}
@@ -192,7 +186,7 @@ export default function CalendarScreen() {
                 accessible
                 accessibilityRole="image"
                 accessibilityLabel={levelName(l)}
-                style={{ width: 12, height: 20, borderRadius: 6, ...shade(l) }}
+                style={{ width: 12, height: 20, borderRadius: 6, ...shadeStyle(colors, l) }}
               />
             ))}
             <Text style={[styles.rowSubtitle, { marginLeft: 4 }]}>More</Text>
@@ -210,12 +204,7 @@ export default function CalendarScreen() {
               {selectedWorkouts.length === 0 ? <Text style={styles.muted}>No workout logged</Text> : null}
               {selectedWorkouts.map((w) => (
                 <View key={w.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-                  <View
-                    accessible
-                    accessibilityRole="image"
-                    accessibilityLabel={levelName(w.progress.level)}
-                    style={{ width: 26, height: 46, borderRadius: 13, ...shade(w.progress.level) }}
-                  />
+                  <ShadeCapsule level={w.progress.level} />
                   <View style={{ flex: 1 }}>
                     <Text style={[styles.body, { fontSize: 16, lineHeight: 22 }]}>{w.dayName}</Text>
                     <Text style={[styles.muted, styles.number]}>{formatChange(w.progress.result)}</Text>

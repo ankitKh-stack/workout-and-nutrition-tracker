@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
-import { Chevron, EmptyText, ErrorView, Field, ListRow } from '@/components/ui';
+import { CardList, CardRow, Chevron, ErrorView, SearchField } from '@/components/ui';
 import { listFoods } from '@/data/repository';
-import { whole } from '@/lib/format';
+import { perServing } from '@/lib/format';
 import { useFocusData } from '@/lib/useFocusData';
 import { useTheme } from '@/theme/settings';
 
@@ -21,21 +21,25 @@ export default function MyFoodsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Field onPage value={query} onChangeText={setQuery} placeholder="Search My foods" accessibilityLabel="Search My foods" />
-      <View style={{ gap: 8 }}>
-        {foods?.map((f) => (
-          <ListRow
-            key={f.id}
-            title={f.name}
-            subtitle={`${whole(f.kcal)} kcal per Serving${f.servingGrams ? ` (${whole(f.servingGrams)} g)` : ''}`}
-            onPress={() => router.push({ pathname: '/food-form', params: { foodId: f.id } })}
-            right={<Chevron />}
-          />
-        ))}
-        {foods?.length === 0 ? (
-          <EmptyText>{query.trim() ? 'No food in My foods matches.' : 'My foods is empty. Foods you log are kept here.'}</EmptyText>
-        ) : null}
-      </View>
+      <SearchField value={query} onChangeText={setQuery} placeholder="Search My foods" accessibilityLabel="Search My foods" />
+      {foods?.length ? (
+        <CardList>
+          {foods.map((f) => (
+            <CardRow
+              key={f.id}
+              title={f.name}
+              subtitle={perServing(f)}
+              onPress={() => router.push({ pathname: '/food-form', params: { foodId: f.id } })}
+              right={<Chevron />}
+            />
+          ))}
+        </CardList>
+      ) : null}
+      {foods?.length === 0 ? (
+        <View style={styles.card}>
+          <Text style={styles.muted}>{query.trim() ? 'No food in My foods matches.' : 'My foods is empty. Foods you log are kept here.'}</Text>
+        </View>
+      ) : null}
     </ScrollView>
   );
 }

@@ -36,15 +36,15 @@ export default function UpdatesScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <View style={{ gap: 2 }}>
-          <Text style={styles.bodyStrong}>Preview updates</Text>
-          <Text style={styles.small}>{describeCurrentBuild(Updates)}</Text>
+          <Text style={styles.rowTitle}>Preview updates</Text>
+          <Text style={styles.muted}>{describeCurrentBuild(Updates)}</Text>
         </View>
         {updateReady ? (
-          <Text style={styles.small}>Update downloaded. Restart to apply.</Text>
+          <Text style={styles.muted}>Update downloaded. Restart to apply.</Text>
         ) : updateOutcome?.status === 'up-to-date' ? (
-          <Text style={styles.small}>You are on the latest update.</Text>
+          <Text style={styles.muted}>You are on the latest update.</Text>
         ) : updateOutcome?.status === 'unavailable' ? (
-          <Text style={styles.small}>Over-the-air updates only run in installed preview builds.</Text>
+          <Text style={styles.muted}>Over-the-air updates only run in installed preview builds.</Text>
         ) : null}
         {updateOutcome?.status === 'error' ? <InlineError>{updateOutcome.message}</InlineError> : null}
         {updateReady ? (

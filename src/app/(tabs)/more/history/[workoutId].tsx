@@ -31,18 +31,22 @@ export default function WorkoutScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: workout.dayName }} />
-      <View style={styles.card}>
-        <Text style={styles.label}>
+      <View style={[styles.card, { gap: 2 }]}>
+        <Text style={[styles.muted, styles.number]}>
           {formatDateLong(workout.date)} · {formatTime(workout.startedAt)}
           {workout.finishedAt ? `–${formatTime(workout.finishedAt)}` : ''}
         </Text>
-        <Text style={[styles.title, styles.number]}>
+        <Text style={[styles.panelTitle, styles.number]}>
           {formatWeight(workout.volume, unit)}
-          <Text style={styles.small}> {unit} volume</Text>
+          <Text style={styles.muted}> {unit} volume</Text>
         </Text>
-        {workout.progress ? <Text style={styles.small}>{formatChange(workout.progress.result)}</Text> : null}
+        {workout.progress ? <Text style={[styles.muted, styles.number]}>{formatChange(workout.progress.result)}</Text> : null}
       </View>
-      {workout.exercises.length === 0 ? <EmptyText>No sets were logged in this workout.</EmptyText> : null}
+      {workout.exercises.length === 0 ? (
+        <View style={styles.card}>
+          <Text style={styles.muted}>No sets were logged in this workout.</Text>
+        </View>
+      ) : null}
       {workout.exercises.map((e) => (
         <View key={e.variationId} style={styles.card}>
           <Text style={styles.rowTitle}>{e.label}</Text>

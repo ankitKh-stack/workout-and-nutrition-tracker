@@ -71,7 +71,7 @@ export function TargetsCard() {
           </View>
         ))}
       </View>
-      <Text style={styles.small}>The same every day. Leave any blank to just see its total.</Text>
+      <Text style={styles.muted}>The same every day. Leave any blank to just see its total.</Text>
       {message?.error ? <InlineError>{message.text}</InlineError> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <Button label="Save targets" variant="primary" onPress={save} disabled={saving} style={{ flex: 1 }} />

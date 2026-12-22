@@ -18,7 +18,6 @@ export function makeStyles(c: Palette) {
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: c.background },
 
     pageTitle: { fontFamily: fonts.semibold, fontSize: 29, lineHeight: 38, letterSpacing: -0.8, color: c.text },
-    pageSubtitle: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },
     /** A heading straight on the page, above a panel. */
     sectionTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8, marginHorizontal: 4 },
     title: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, color: c.text },
@@ -55,17 +54,6 @@ export function makeStyles(c: Palette) {
     buttonTextDanger: { color: c.negative },
     pressed: { opacity: 0.65 },
 
-    row: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      minHeight: 64,
-      paddingVertical: 12,
-      paddingHorizontal: 20,
-      borderRadius: 30,
-      backgroundColor: c.surface,
-      boxShadow: c.shadow,
-      gap: 12,
-    },
     rowText: { flex: 1, gap: 2 },
     rowTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text },
     rowSubtitle: { fontFamily: fonts.light, fontSize: 13, lineHeight: 18, color: c.muted },

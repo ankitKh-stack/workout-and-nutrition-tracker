@@ -38,9 +38,7 @@ for (const theme of themes) {
   const { background, surface, nested, raised, secondary } = c;
   add('text', c.text, { background, surface, nested, raised, secondary, inProgress: c.inProgress, logged: c.logged, warmup: c.warmup });
   add('muted', c.muted, { background, surface, nested, raised });
-  add('faint', c.faint, { background, surface, nested, raised });
   add('action', c.action, { background, surface, nested });
-  add('accent', c.accent, { background, surface });
   add('negative', c.negative, { background, surface, nested, raised });
   add('onPrimary', c.onPrimary, { primary: c.primary });
   add('onBlueMuted', c.onBlueMuted, { inProgress: c.inProgress, logged: c.logged, warmup: c.warmup });

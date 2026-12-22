@@ -2,12 +2,14 @@
 // from the active theme (see src/theme).
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Children, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
+import { Pressable, Text, TextInput, useWindowDimensions, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useEnsureVisible } from '@/components/KeyboardAwareScroll';
 import type { DragHandlers } from '@/components/ReorderableList';
-import { fonts } from '@/theme/palette';
+import type { ShadeLevel } from '@/domain/progress';
+import { levelName } from '@/lib/format';
+import { fonts, shadeStyle } from '@/theme/palette';
 import { useTheme } from '@/theme/settings';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -81,39 +83,6 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
   );
 }
 
-type ListRowProps = {
-  title: string;
-  subtitle?: string;
-  /** A line in the data hue under the title, e.g. "In progress · started 16:55". */
-  status?: string;
-  /** Colour of the status line; the data hue unless given. */
-  statusColor?: string;
-  onPress?: () => void;
-  right?: ReactNode;
-  disabled?: boolean;
-};
-
-export function ListRow({ title, subtitle, status, statusColor, onPress, right, disabled }: ListRowProps) {
-  const { styles, colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole={onPress ? 'button' : undefined}
-      onPress={onPress}
-      disabled={disabled || !onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.buttonDisabled]}
-    >
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
-          {title}
-        </Text>
-        {status ? <Text style={[styles.rowSubtitle, { color: statusColor ?? colors.accent }]}>{status}</Text> : null}
-        {subtitle ? <Text style={styles.rowSubtitle}>{subtitle}</Text> : null}
-      </View>
-      {right}
-    </Pressable>
-  );
-}
-
 /** One card holding a list of rows, with a hairline between them. */
 export function CardList({ children }: { children: ReactNode }) {
   const { styles, colors } = useTheme();
@@ -128,35 +97,46 @@ export function CardList({ children }: { children: ReactNode }) {
   );
 }
 
-/** A row inside a CardList: a title, an optional second line, and a value or control on the right. */
+/** A row inside a CardList: a title, an optional second and third line, and a value or control on either side. */
 export function CardRow({
+  left,
   title,
   subtitle,
+  status,
+  statusColor,
   right,
   onPress,
   disabled,
 }: {
+  left?: ReactNode;
   title: string;
   subtitle?: string;
+  /** A line under the subtitle, in its own colour. */
+  status?: string;
+  statusColor?: string;
   right?: ReactNode;
   onPress?: () => void;
   disabled?: boolean;
 }) {
   const { styles } = useTheme();
+  // With large text, a control moves under the title when it doesn't fit beside it.
+  const wrap = useWindowDimensions().fontScale > 1.15 && !onPress;
   const layout = { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64, paddingVertical: 12 } as const;
   const content = (
     <>
-      <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+      {left}
+      <View style={[styles.rowText, wrap && { flexBasis: 'auto' }]}>
+        <Text style={styles.rowTitle} numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? <Text style={[styles.muted, styles.number]}>{subtitle}</Text> : null}
+        {status ? <Text style={[styles.muted, styles.number, { color: statusColor }]}>{status}</Text> : null}
       </View>
       {right}
     </>
   );
   // A plain view, not a disabled button, which would mark the control inside it as disabled too.
-  if (!onPress) return <View style={layout}>{content}</View>;
+  if (!onPress) return <View style={[layout, wrap && { flexWrap: 'wrap' }]}>{content}</View>;
   return (
     <Pressable
       accessibilityRole="button"
@@ -192,7 +172,7 @@ export function DraggableRow({
   const content = (
     <>
       <View style={{ flex: 1 }}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle} numberOfLines={2}>
           {title}
         </Text>
         <Text style={[styles.muted, styles.number]}>{subtitle}</Text>
@@ -221,6 +201,19 @@ export function DraggableRow({
         <View style={layout}>{content}</View>
       )}
     </View>
+  );
+}
+
+/** A workout's calendar shade as a small capsule. */
+export function ShadeCapsule({ level }: { level: ShadeLevel }) {
+  const { colors } = useTheme();
+  return (
+    <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={levelName(level)}
+      style={{ width: 26, height: 46, borderRadius: 13, ...shadeStyle(colors, level) }}
+    />
   );
 }
 
@@ -325,17 +318,14 @@ export function Segmented<T extends string>({
 }
 
 /** The screen's title (its h1) on tab root screens. */
-export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+export function PageHeader({ title, right }: { title: string; right?: ReactNode }) {
   const { styles } = useTheme();
   const insets = useSafeAreaInsets();
   return (
     <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end' }}>
-      <View style={{ flex: 1 }}>
-        <Text role="heading" aria-level={1} style={styles.pageTitle}>
-          {title}
-        </Text>
-        {subtitle ? <Text style={styles.pageSubtitle}>{subtitle}</Text> : null}
-      </View>
+      <Text role="heading" aria-level={1} style={[styles.pageTitle, { flex: 1 }]}>
+        {title}
+      </Text>
       {right}
     </View>
   );
