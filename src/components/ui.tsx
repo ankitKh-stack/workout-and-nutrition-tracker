@@ -1,7 +1,7 @@
 // Plain building blocks for the list-based screens. Colours and type come
 // from the active theme (see src/theme).
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import { Children, useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,7 +16,7 @@ export type IconName = ComponentProps<typeof Ionicons>['name'];
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  /** primary: the screen's one main action, an inverted pill. danger: outlined in the negative colour. quiet: a grey text action. */
+  /** primary: the screen's one main action, filled blue. link: a blue text action. danger: outlined in the negative colour. quiet: a grey text action. */
   variant?: 'primary' | 'secondary' | 'danger' | 'link' | 'quiet';
   icon?: IconName;
   disabled?: boolean;
@@ -35,7 +35,9 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
         ? colors.negative
         : variant === 'quiet'
           ? colors.muted
-          : colors.text;
+          : variant === 'link'
+            ? colors.action
+            : colors.text;
   return (
     <Pressable
       accessibilityRole="button"
@@ -43,8 +45,11 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
       accessibilityState={{ disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled}
+      // Smaller buttons keep a 44-point touch area.
+      hitSlop={compact || variant === 'link' || variant === 'quiet' ? 4 : undefined}
       style={({ pressed }) => [
         styles.button,
+        !label && styles.buttonRound,
         compact && styles.buttonCompact,
         variant === 'primary' && styles.buttonPrimary,
         variant === 'danger' && styles.buttonDanger,
@@ -62,6 +67,7 @@ export function Button({ label, onPress, variant = 'secondary', icon, disabled, 
               styles.buttonText,
               variant === 'primary' && styles.buttonTextPrimary,
               variant === 'danger' && styles.buttonTextDanger,
+              variant === 'link' && styles.buttonTextLink,
               variant === 'quiet' && { color: colors.muted, fontFamily: fonts.medium },
               compact && { fontSize: 14 },
             ]}
@@ -121,7 +127,7 @@ export function ListRow({ title, subtitle, status, statusColor, onPress, right, 
 export function CardList({ children }: { children: ReactNode }) {
   const { styles, colors } = useTheme();
   return (
-    <View style={[styles.card, { paddingVertical: 2, gap: 0 }]}>
+    <View style={[styles.card, { paddingVertical: 4, gap: 0 }]}>
       {Children.toArray(children).map((child, i) => (
         <View key={i} style={i > 0 && { borderTopWidth: 1, borderTopColor: colors.border }}>
           {child}
@@ -176,23 +182,30 @@ export function CardRow({
 /** A trailing chevron for rows that open another screen. */
 export function Chevron() {
   const { colors } = useTheme();
-  return <Ionicons name="chevron-forward" size={18} color={colors.faint} />;
+  return <Ionicons name="chevron-forward" size={18} color={colors.text} />;
 }
 
-export function Field(props: TextInputProps & { invalid?: boolean }) {
+/** `onPage`: the field sits straight on the page background, not in a panel. */
+export function Field(props: TextInputProps & { invalid?: boolean; onPage?: boolean }) {
   const { styles, colors } = useTheme();
-  const { invalid, style, onFocus, ...rest } = props;
+  const { invalid, onPage, style, onFocus, onBlur, ...rest } = props;
+  const [focused, setFocused] = useState(false);
   const ensureVisible = useEnsureVisible();
   return (
     <TextInput
-      placeholderTextColor={colors.faint}
+      placeholderTextColor={colors.muted}
       {...rest}
       onFocus={(e) => {
         onFocus?.(e);
+        setFocused(true);
         // Inside a KeyboardAwareScroll, bring this field above the keyboard.
         ensureVisible();
       }}
-      style={[styles.field, invalid && styles.fieldInvalid, style]}
+      onBlur={(e) => {
+        onBlur?.(e);
+        setFocused(false);
+      }}
+      style={[styles.field, onPage && styles.fieldOnPage, focused && styles.fieldFocused, invalid && styles.fieldInvalid, style]}
     />
   );
 }
@@ -217,7 +230,7 @@ export function InlineError({ children }: { children: ReactNode }) {
   return <Text style={styles.inlineError}>{children}</Text>;
 }
 
-/** Pill toggle; the selected option is an inverted pill, as in the reference screenshots. */
+/** Pill toggle; the selected option is filled blue. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -243,6 +256,7 @@ export function Segmented<T extends string>({
             accessibilityRole="radio"
             accessibilityState={{ checked: selected }}
             onPress={() => onChange(o.value)}
+            hitSlop={{ top: 4, bottom: 4 }}
             style={[styles.segment, stretch && { flexGrow: 1, alignItems: 'center', paddingHorizontal: 8 }, selected && styles.segmentSelected]}
           >
             <Text style={[styles.segmentText, selected && styles.segmentTextSelected]}>{o.label}</Text>
@@ -258,7 +272,7 @@ export function PageHeader({ title, subtitle, right }: { title: string; subtitle
   const { styles } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 16, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end' }}>
+    <View style={{ paddingTop: insets.top + 16, paddingHorizontal: 18, paddingBottom: 4, flexDirection: 'row', alignItems: 'flex-end' }}>
       <View style={{ flex: 1 }}>
         <Text role="heading" aria-level={1} style={styles.pageTitle}>
           {title}

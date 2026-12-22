@@ -47,6 +47,7 @@ export default function NameDayScreen() {
     <View style={[styles.screen, styles.content]}>
       <Stack.Screen options={{ title: isRename ? 'Rename Day' : 'Name Your Day' }} />
       <Field
+        onPage
         value={name}
         onChangeText={(t) => {
           setName(t);

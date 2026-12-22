@@ -14,30 +14,31 @@ const ICONS: Record<string, { on: IconName; off: IconName }> = {
 };
 
 /**
- * The floating pill at the bottom of the tabs. The current tab is an inverted
- * pill with its name; the others are icons. It keeps its own space under the
- * screen, so no screen has to pad its content around it.
+ * The full-width bar at the bottom of the tabs, with an icon and a name for
+ * each. It keeps its own space under the screen, so no screen has to pad its
+ * content around it.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: BottomTabBarProps) {
   const { colors } = useTheme();
   return (
-    <View style={{ backgroundColor: colors.background, paddingTop: 8, paddingHorizontal: 16, paddingBottom: insets.bottom + 12 }}>
+    // The page colour shows behind the rounded corners.
+    <View style={{ backgroundColor: colors.background }}>
       <View
         role="tablist"
         style={{
           flexDirection: 'row',
-          gap: 4,
-          padding: 6,
-          borderRadius: 999,
+          paddingHorizontal: 8,
+          // The mockup's 82-point bar; taller only when the phone's own navigation needs more room.
+          paddingBottom: Math.max(insets.bottom + 4, 18),
+          borderTopLeftRadius: 30,
+          borderTopRightRadius: 30,
           backgroundColor: colors.surface,
-          // The one shadow in the app: it lifts the bar off the page.
-          boxShadow: '0 4px 16px rgba(0, 0, 0, 0.1)',
         }}
       >
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const label = descriptors[route.key].options.title ?? route.name;
-          const color = focused ? colors.onPrimary : colors.muted;
+          const color = focused ? colors.action : colors.muted;
           return (
             <Pressable
               key={route.key}
@@ -49,25 +50,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, insets }: B
                 const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) navigateToTab(route.key);
               }}
-              style={{
-                flexGrow: focused ? 0 : 1,
-                minWidth: 48,
-                height: 50,
-                paddingHorizontal: focused ? 18 : 0,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 8,
-                borderRadius: 999,
-                backgroundColor: focused ? colors.primary : 'transparent',
-              }}
+              style={{ flex: 1, alignItems: 'center', gap: 4, paddingTop: 12, paddingBottom: 8 }}
             >
-              <Ionicons name={ICONS[route.name][focused ? 'on' : 'off']} size={22} color={color} />
-              {focused ? (
-                <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.semibold, fontSize: 14, color }}>
-                  {label}
-                </Text>
-              ) : null}
+              <Ionicons name={ICONS[route.name][focused ? 'on' : 'off']} size={23} color={color} />
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.medium, fontSize: 12, color }}>
+                {label}
+              </Text>
             </Pressable>
           );
         })}

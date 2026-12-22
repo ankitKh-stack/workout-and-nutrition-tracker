@@ -2,50 +2,53 @@ import { StyleSheet } from 'react-native';
 
 import { fonts, type Palette } from '@/theme/palette';
 
-// Type scale: 12 / 14 / 16 / 20 / 28. Weights 400, 500 and 600 only.
-// Numbers use tabular figures so digits line up and do not jitter as they update.
+// Type scale: 12 / 14 / 16 / 20 / 29. Weights 300, 400, 500 and 600 only.
+// Numbers ask for tabular figures so digits line up and do not jitter as they update.
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
 /**
- * Shared styles, rebuilt from the active palette. Surfaces are separated by a
- * lightness step, never a border or a shadow; radius is soft (20 on cards,
- * 12 on nested fields, full pills on controls).
+ * Shared styles, rebuilt from the active palette. Panels are lighter than the
+ * background, with one soft shadow in the light theme only; radius is 30 on
+ * panels, 24 on fields and full pills on controls.
  */
 export function makeStyles(c: Palette) {
   return StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.background },
-    content: { padding: 16, gap: 12 },
+    content: { paddingVertical: 16, paddingHorizontal: 18, gap: 12 },
     centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: c.background },
 
-    pageTitle: { fontFamily: fonts.semibold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4, color: c.text },
-    pageSubtitle: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.muted },
-    sectionTitle: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8 },
+    pageTitle: { fontFamily: fonts.semibold, fontSize: 29, lineHeight: 38, letterSpacing: -0.8, color: c.text },
+    pageSubtitle: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },
+    sectionTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text, marginTop: 8 },
     title: { fontFamily: fonts.semibold, fontSize: 20, lineHeight: 26, color: c.text },
     body: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.text },
-    bodyStrong: { fontFamily: fonts.semibold, fontSize: 14, lineHeight: 20, color: c.text },
-    muted: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.muted },
-    small: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: c.faint },
-    label: { fontFamily: fonts.medium, fontSize: 12, lineHeight: 16, color: c.faint },
+    bodyStrong: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 20, color: c.text },
+    muted: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted },
+    small: { fontFamily: fonts.light, fontSize: 12, lineHeight: 16, color: c.muted },
+    label: { fontFamily: fonts.light, fontSize: 12, lineHeight: 16, color: c.muted },
     number: { ...tabular },
 
-    card: { backgroundColor: c.surface, borderRadius: 20, padding: 16, gap: 10 },
+    card: { backgroundColor: c.surface, borderRadius: 30, paddingVertical: 18, paddingHorizontal: 20, gap: 10, boxShadow: c.shadow },
 
     button: {
-      minHeight: 44,
-      paddingVertical: 11,
-      paddingHorizontal: 18,
+      minHeight: 50,
+      paddingVertical: 13,
+      paddingHorizontal: 20,
       borderRadius: 999,
-      backgroundColor: c.raised,
+      backgroundColor: c.secondary,
       alignItems: 'center',
       justifyContent: 'center',
     },
     buttonCompact: { minHeight: 36, paddingVertical: 7, paddingHorizontal: 14 },
+    /** A button that is only an icon. */
+    buttonRound: { minHeight: 44, paddingVertical: 0, backgroundColor: c.raised },
     buttonPrimary: { backgroundColor: c.primary },
     buttonDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.negative },
     buttonLink: { backgroundColor: 'transparent', paddingHorizontal: 6, minHeight: 36 },
     buttonDisabled: { opacity: 0.4 },
-    buttonText: { fontFamily: fonts.semibold, fontSize: 15, color: c.text },
+    buttonText: { fontFamily: fonts.medium, fontSize: 16, color: c.text },
     buttonTextPrimary: { color: c.onPrimary },
+    buttonTextLink: { color: c.action },
     buttonTextDanger: { color: c.negative },
     pressed: { opacity: 0.65 },
 
@@ -54,39 +57,46 @@ export function makeStyles(c: Palette) {
       alignItems: 'center',
       minHeight: 64,
       paddingVertical: 12,
-      paddingHorizontal: 16,
-      borderRadius: 20,
+      paddingHorizontal: 20,
+      borderRadius: 30,
       backgroundColor: c.surface,
+      boxShadow: c.shadow,
       gap: 12,
     },
     rowText: { flex: 1, gap: 2 },
-    rowTitle: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22, color: c.text },
-    rowSubtitle: { fontFamily: fonts.regular, fontSize: 13, lineHeight: 18, color: c.muted },
+    rowTitle: { fontFamily: fonts.medium, fontSize: 16, lineHeight: 22, color: c.text },
+    rowSubtitle: { fontFamily: fonts.light, fontSize: 13, lineHeight: 18, color: c.muted },
 
     field: {
-      minHeight: 44,
-      borderRadius: 12,
+      minHeight: 48,
+      borderRadius: 24,
       paddingVertical: 10,
-      paddingHorizontal: 12,
+      paddingHorizontal: 18,
       fontFamily: fonts.medium,
       fontSize: 16,
       color: c.text,
       backgroundColor: c.raised,
-      borderWidth: 1,
+      borderWidth: 2,
       borderColor: 'transparent',
+      // The blue border shows focus; without this browsers draw their own ring over it.
+      outlineStyle: 'solid',
+      outlineWidth: 0,
       ...tabular,
     },
+    fieldFocused: { borderColor: c.primary },
+    /** A field straight on the page, where `raised` would not show. */
+    fieldOnPage: { backgroundColor: c.surface },
     fieldInvalid: { borderColor: c.negative },
 
     errorText: { fontFamily: fonts.regular, fontSize: 15, color: c.text, textAlign: 'center' },
-    empty: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 20, color: c.muted, paddingVertical: 8 },
+    empty: { fontFamily: fonts.light, fontSize: 14, lineHeight: 20, color: c.muted, paddingVertical: 8 },
     inlineError: { fontFamily: fonts.regular, fontSize: 12, lineHeight: 16, color: c.negative },
     buttonRow: { flexDirection: 'row', gap: 8 },
 
-    segmented: { flexDirection: 'row', backgroundColor: c.raised, borderRadius: 999, padding: 3, alignSelf: 'flex-start' },
+    segmented: { flexDirection: 'row', backgroundColor: c.raised, borderRadius: 999, padding: 4, alignSelf: 'flex-start' },
     segment: { minHeight: 36, justifyContent: 'center', paddingHorizontal: 18, borderRadius: 999 },
     segmentSelected: { backgroundColor: c.primary },
-    segmentText: { fontFamily: fonts.medium, fontSize: 14, color: c.muted },
-    segmentTextSelected: { color: c.onPrimary },
+    segmentText: { fontFamily: fonts.regular, fontSize: 14, color: c.text },
+    segmentTextSelected: { color: c.onPrimary, fontFamily: fonts.medium },
   });
 }

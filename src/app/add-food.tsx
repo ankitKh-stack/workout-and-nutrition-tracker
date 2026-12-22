@@ -47,6 +47,7 @@ export default function AddFoodScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Field
+        onPage
         value={query}
         onChangeText={setQuery}
         placeholder="Search foods"

@@ -48,9 +48,9 @@ These terms are used throughout the spec. They are defined for a reader who has 
 
 **Technical:**
 - Use `expo-router` (the default navigation in a new Expo project) with a bottom tab layout of four tabs: `Workouts`, `Calendar`, `Nutrition`, `More`. The app opens on the `Workouts` tab.
-- The tab bar is a floating pill (`src/components/TabBar.tsx`): the current tab is an inverted pill with its icon and name, the others are icons only (their names are still read by screen readers). Tapping the current tab returns to its first screen.
+- The tab bar is a full-width bar with rounded top corners (`src/components/TabBar.tsx`). All four tabs show an icon and a name; the current tab is blue with a filled icon. Tapping the current tab returns to its first screen.
 - Tab root screens (Home, Calendar, Nutrition, More) hide the navigation header and show a large page title with the weekday and date above it ("FRIDAY, OCTOBER 30"), following the reference screenshots.
-- The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours.
+- The app has a light and a dark theme (3.10). Colours come from one palette per theme in `src/theme/palette.ts`; screens never hard-code colours. The look is "Fill-up" (`docs/design/fill-up`): soft blue with white panels, or deep navy in the dark theme, set in Lexend. Blue is for training and controls; orange is only for food.
 - Workouts stack, in push order: Home / Day list (3.1) → Day detail (3.3) → Exercise logging (3.5).
 - More stack: More (3.10) → History list (3.12) → Past workout (3.12); and More → Daily targets, My foods, Backup, App updates.
 - Modal screens (presented over the current screen, dismissed with Cancel or the system back gesture): Name Your Day (3.2), Add exercise (3.4), Intensifier picker (3.6), Variation swap (3.7).

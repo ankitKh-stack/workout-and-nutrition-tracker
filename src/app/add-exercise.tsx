@@ -42,6 +42,7 @@ export default function AddExerciseScreen() {
     <View style={[styles.screen, styles.content]}>
       <Stack.Screen options={{ title: isRename ? 'Rename Exercise' : 'Add Exercise' }} />
       <Field
+        onPage
         value={name}
         onChangeText={(t) => {
           setName(t);

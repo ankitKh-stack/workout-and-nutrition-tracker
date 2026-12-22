@@ -34,7 +34,7 @@ export function WeekStrip({
     workouts.filter((w) => w.date === date).reduce<ShadeLevel>((acc, w) => darkerLevel(acc, w.progress.level), 'none');
   const thisWeek = workouts.filter((w) => w.date >= days[0] && w.date <= days[6]).length;
   const latest = workouts.reduce<string | null>((d, w) => (d === null || w.date > d ? w.date : d), null);
-  const letterColor = (l: ShadeLevel) => onShade(l, theme) ?? colors.muted;
+  const letterColor = (l: ShadeLevel) => onShade(l, theme);
 
   const squares = (
     <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -49,7 +49,8 @@ export function WeekStrip({
           alignItems: 'center',
           justifyContent: 'center',
           backgroundColor: isSelected ? colors.primary : colors.shades[level],
-          opacity: future && !isSelected ? 0.4 : 1,
+          // Only dates that can't be tapped fade; Nutrition can open future ones.
+          opacity: future && !onSelect ? 0.4 : 1,
           borderWidth: date === today ? 1.5 : 0,
           borderColor: colors.text,
         } as const;

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, useFonts } from '@expo-google-fonts/inter';
+import { Lexend_300Light, Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold, useFonts } from '@expo-google-fonts/lexend';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider, type Theme } from 'expo-router';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -15,9 +15,9 @@ import { SettingsProvider, useTheme } from '@/theme/settings';
 configureRestAlerts();
 
 export default function RootLayout() {
-  // Render nothing until Inter and the icon font are ready, so no screen flashes in the
+  // Render nothing until Lexend and the icon font are ready, so no screen flashes in the
   // system face or with empty icon boxes.
-  const [fontsLoaded] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, ...Ionicons.font });
+  const [fontsLoaded] = useFonts({ Lexend_300Light, Lexend_400Regular, Lexend_500Medium, Lexend_600SemiBold, ...Ionicons.font });
   if (!fontsLoaded) return null;
 
   return (

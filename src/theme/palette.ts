@@ -1,87 +1,147 @@
 import type { ShadeLevel } from '@/domain/progress';
 
-// Colour tokens for the light and dark themes.
-//
-// Dark follows the "true-black flat" app style: a #000 ground, cards one
-// lightness step up (#111), nested fields another step (#2a2a2a), no borders
-// or shadows on cards, and colour only on data. The one data hue is a lime
-// (sport), used for progress: the calendar shades and the in-progress mark.
-// Buttons are never coloured; the primary action is an inverted pill.
-// Light uses the same roles with the neutral light defaults.
+// Colour tokens for the light and dark themes: the "Fill-up" look
+// (docs/design/fill-up). Soft blue with white panels, or deep navy. Two hues
+// only: blue for training and controls, orange for food.
 
 export type ThemeName = 'light' | 'dark';
 
 export type Palette = {
   background: string;
+  /** Panels, the tab bar and sheets. */
   surface: string;
-  /** Nested panels and input fields, one step above the surface. */
+  /** An area inside a panel, such as an open Meal. */
+  nested: string;
+  /** Empty capsules, round buttons, toggles and fields. */
   raised: string;
+  /** Hairlines between rows. */
   border: string;
+  /** The soft shadow under panels; the dark theme has none. */
+  shadow: string | undefined;
+  /** Dims the screen behind a sheet or window. */
+  scrim: string;
   text: string;
   /** Secondary text. */
   muted: string;
-  /** Meta and placeholders; still 4.5:1 on the surface. */
-  faint: string;
-  /** Fill of the one primary action (inverted: white on dark, near-black on light). */
+  /** Text actions and the current tab. */
+  action: string;
+  /** Fill of the one primary action. */
   primary: string;
   onPrimary: string;
-  /** The one data hue: progress. */
-  accent: string;
+  /** Fill of the other buttons. */
+  secondary: string;
+  /** Destructive actions and errors. */
   negative: string;
-  /** Kind marks for intensifier rows, used only as a 3px edge and the row's label. */
+  /** Panel of a workout in progress, and the fills of logged and warm-up sets. */
+  inProgress: string;
+  logged: string;
+  warmup: string;
+  /** Secondary text on those three. */
+  onBlueMuted: string;
+  /** Calendar: "no workout", then zero volume and levels 1–4, weakest to strongest. */
+  shades: Record<ShadeLevel, string>;
+  /** Thin outline that marks a zero-volume capsule. */
+  zeroOutline: string;
+  /** Orange is only for food. */
+  calories: string;
+  macro: string;
+  onFood: string;
+  /** The rest timer: its track, its fill, and the text on both. */
+  rest: string;
+  restFill: string;
+  /** Text on the timer, and the fill of its buttons. */
+  onRest: string;
+  restButtonText: string;
+
+  // Old roles, kept until every screen has moved to the new ones (issue #34 removes them).
+  /** Use `muted`. */
+  faint: string;
+  /** Use `action`. */
+  accent: string;
+  /** Intensifiers are named in words, not colour-coded. */
   kinds: { drop: string; partial: string; superset: string };
-  /** Calendar: neutral "no workout" square, then zero volume and levels 1–4, weakest to strongest. */
-  shades: { none: string; zero: string; 1: string; 2: string; 3: string; 4: string };
 };
 
 export const palettes: Record<ThemeName, Palette> = {
   light: {
-    background: '#f6f6f6',
+    background: '#e6eff7',
     surface: '#ffffff',
-    raised: '#f0f0f0',
-    border: '#e8e8e8',
-    text: '#111111',
-    muted: '#5f6368',
-    faint: '#6b6b6b',
-    primary: '#1d1f20',
+    nested: '#eef4fa',
+    raised: '#e2ecf6',
+    border: '#e6edf4',
+    shadow: '0 6px 20px rgba(40, 70, 110, 0.07)',
+    scrim: 'rgba(12, 24, 38, 0.55)',
+    text: '#13283d',
+    muted: '#54687c',
+    action: '#1a56a8',
+    primary: '#1f5fb8',
     onPrimary: '#ffffff',
-    accent: '#4d7c0f',
-    negative: '#c4242a',
-    kinds: { drop: '#c2410c', partial: '#a16207', superset: '#1d64d8' },
-    // Darker means more progress, as in the spec.
-    shades: { none: '#ececec', zero: '#e4edcc', 1: '#c5e08a', 2: '#97c24a', 3: '#6b9a1f', 4: '#3f6212' },
+    secondary: '#d6e5f5',
+    negative: '#b3202c',
+    inProgress: '#cfe1f6',
+    logged: '#b9d4f3',
+    warmup: '#d6e5f5',
+    onBlueMuted: '#3b536c',
+    // Darker means more progress.
+    shades: { none: '#e2ecf6', zero: '#d0e1f6', 1: '#bcd6f5', 2: '#7fb0ec', 3: '#2f74d3', 4: '#174e9b' },
+    zeroOutline: '#7fb0ec',
+    calories: '#ffab68',
+    macro: '#ffd0a8',
+    onFood: '#13283d',
+    rest: '#13283d',
+    restFill: '#2b567f',
+    onRest: '#ffffff',
+    restButtonText: '#13283d',
+    faint: '#54687c',
+    accent: '#1a56a8',
+    kinds: { drop: '#1a56a8', partial: '#1a56a8', superset: '#1a56a8' },
   },
   dark: {
-    background: '#000000',
-    surface: '#111111',
-    raised: '#2a2a2a',
-    border: '#1a1a1a',
-    text: '#ffffff',
-    muted: '#b4b4b4',
-    faint: '#949494',
-    primary: '#ffffff',
-    onPrimary: '#000000',
-    accent: '#c6f24e',
-    negative: '#e5566f',
-    kinds: { drop: '#f08a5d', partial: '#e8c454', superset: '#6aa8f7' },
-    // On a dark ground the strongest level is the brightest lime.
-    shades: { none: '#222222', zero: '#2b3314', 1: '#4b5e1c', 2: '#7d9c2c', 3: '#a7cf3d', 4: '#c6f24e' },
+    background: '#0e1a27',
+    surface: '#182838',
+    nested: '#0e1a27',
+    raised: '#26394d',
+    border: '#26394d',
+    shadow: undefined,
+    scrim: 'rgba(0, 0, 0, 0.6)',
+    text: '#eef4fa',
+    muted: '#a3b5c7',
+    action: '#8dbcfa',
+    primary: '#8dbcfa',
+    onPrimary: '#0c1c2e',
+    secondary: '#24384e',
+    negative: '#ff9099',
+    inProgress: '#1d3f69',
+    logged: '#24507f',
+    warmup: '#1b3149',
+    onBlueMuted: '#c3d7ee',
+    // On a dark ground the strongest level is the brightest.
+    shades: { none: '#26394d', zero: '#254566', 1: '#24507f', 2: '#336eb0', 3: '#76b0f8', 4: '#c4defd' },
+    zeroOutline: '#7fb0ec',
+    calories: '#f59a55',
+    macro: '#c9733a',
+    onFood: '#1f1206',
+    rest: '#26394d',
+    restFill: '#3a6596',
+    onRest: '#eef4fa',
+    restButtonText: '#13283d',
+    faint: '#a3b5c7',
+    accent: '#8dbcfa',
+    kinds: { drop: '#8dbcfa', partial: '#8dbcfa', superset: '#8dbcfa' },
   },
 };
 
-/** Inter, loaded in the root layout. Each weight is its own family so it renders the same on Android, iOS and web. */
-/**
- * Text colour that stays readable (4.5:1) on a calendar shade: black on the bright
- * limes in dark mode, white on the darkest green in light mode. Null means the
- * shade is light enough for the screen's normal text colour.
- */
-export function onShade(level: ShadeLevel, theme: ThemeName): string | null {
-  if (theme === 'dark') return level === 2 || level === 3 || level === 4 ? '#000000' : null;
-  return level === 4 ? '#ffffff' : null;
+/** Text colour that stays readable (4.5:1) on a calendar shade. */
+export function onShade(level: ShadeLevel, theme: ThemeName): string {
+  const c = palettes[theme];
+  if (level === 'none') return c.muted;
+  return level === 3 || level === 4 ? c.onPrimary : c.text;
 }
 
+/** Lexend, loaded in the root layout. Each weight is its own family so it renders the same on Android, iOS and web. */
 export const fonts = {
-  regular: 'Inter_400Regular',
-  medium: 'Inter_500Medium',
-  semibold: 'Inter_600SemiBold',
+  light: 'Lexend_300Light',
+  regular: 'Lexend_400Regular',
+  medium: 'Lexend_500Medium',
+  semibold: 'Lexend_600SemiBold',
 } as const;

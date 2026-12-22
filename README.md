@@ -47,7 +47,7 @@ Then scan the QR code with **Expo Go** on your phone (Android or iOS), or press 
 - **Expo SDK 58** with **Expo Router** (file-based navigation, bottom tabs)
 - **expo-sqlite** for local storage, with versioned schema migrations
 - **expo-notifications** for the rest timer's alert (local notifications only)
-- **TypeScript**, **Inter** typeface (`@expo-google-fonts/inter`) and Ionicons
+- **TypeScript**, **Lexend** typeface (`@expo-google-fonts/lexend`) and Ionicons
 
 ## Project structure
 

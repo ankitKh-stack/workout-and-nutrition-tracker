@@ -5,7 +5,7 @@ export const unstable_settings = { anchor: 'index' };
 
 export default function MoreLayout() {
   return (
-    <Stack>
+    <Stack screenOptions={{ headerShadowVisible: false }}>
       {/* More draws its own large title. */}
       <Stack.Screen name="index" options={{ headerShown: false, title: 'More' }} />
       <Stack.Screen name="history/index" options={{ title: 'History' }} />

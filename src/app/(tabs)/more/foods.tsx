@@ -21,7 +21,7 @@ export default function MyFoodsScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <Field value={query} onChangeText={setQuery} placeholder="Search My foods" accessibilityLabel="Search My foods" />
+      <Field onPage value={query} onChangeText={setQuery} placeholder="Search My foods" accessibilityLabel="Search My foods" />
       <View style={{ gap: 8 }}>
         {foods?.map((f) => (
           <ListRow

@@ -75,7 +75,7 @@ export default function CalendarScreen() {
 
   const levelFor = (date: string): ShadeLevel =>
     (byDate.get(date) ?? []).reduce<ShadeLevel>((acc, w) => darkerLevel(acc, w.progress.level), 'none');
-  const numberColor = (l: ShadeLevel) => onShade(l, theme) ?? (l === 'none' ? colors.muted : colors.text);
+  const numberColor = (l: ShadeLevel) => onShade(l, theme);
 
   const selectedWorkouts = selected
     ? [...(byDate.get(selected) ?? [])].sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))

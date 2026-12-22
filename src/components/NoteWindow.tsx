@@ -91,7 +91,7 @@ export function NoteWindow({ title, note, startEditing, onSave, onClose }: Props
           accessibilityRole="button"
           accessibilityLabel="Close note"
           onPress={close}
-          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0,0,0,0.6)' }}
+          style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim }}
         />
         <View accessibilityViewIsModal style={[styles.card, { width: '100%', maxWidth: 420, maxHeight: '100%', alignSelf: 'center' }]}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

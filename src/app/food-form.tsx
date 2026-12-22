@@ -101,6 +101,7 @@ export default function FoodFormScreen() {
       <View style={{ gap: 4 }}>
         <Text style={styles.label}>Name</Text>
         <Field
+          onPage
           value={name}
           onChangeText={(t) => edit(() => setName(t))}
           placeholder="e.g. Greek yogurt"
@@ -116,6 +117,7 @@ export default function FoodFormScreen() {
         <View key={key} style={{ gap: 4 }}>
           <Text style={styles.label}>{label}</Text>
           <Field
+            onPage
             value={text[key]}
             onChangeText={(t) => edit(() => setText((prev) => ({ ...prev, [key]: t })))}
             keyboardType="decimal-pad"

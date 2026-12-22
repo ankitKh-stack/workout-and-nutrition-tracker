@@ -123,7 +123,7 @@ export default function FoodAmountScreen() {
         accessibilityLabel="Close"
         accessibilityRole="button"
         onPress={() => router.back()}
-        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: 'rgba(0, 0, 0, 0.5)' }}
+        style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.scrim }}
       />
       <View
         ref={lift.ref}
@@ -131,10 +131,10 @@ export default function FoodAmountScreen() {
         accessibilityViewIsModal
         style={{
           backgroundColor: colors.surface,
-          borderTopLeftRadius: 26,
-          borderTopRightRadius: 26,
-          paddingHorizontal: 16,
-          paddingTop: 20,
+          borderTopLeftRadius: 34,
+          borderTopRightRadius: 34,
+          paddingHorizontal: 20,
+          paddingTop: 24,
           paddingBottom: insets.bottom + 16,
           gap: 14,
           transform: [{ translateY: -lift.offset }],

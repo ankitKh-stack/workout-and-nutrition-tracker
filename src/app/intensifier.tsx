@@ -124,6 +124,7 @@ export default function IntensifierScreen() {
           <View style={[styles.buttonRow, { alignItems: 'flex-start' }]}>
             <View style={{ flex: 1, gap: 4 }}>
               <Field
+                onPage
                 value={newName}
                 onChangeText={(t) => {
                   setNewName(t);

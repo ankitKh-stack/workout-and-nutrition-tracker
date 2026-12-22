@@ -69,6 +69,7 @@ export default function SwapVariationScreen() {
       <View style={[styles.buttonRow, { alignItems: 'flex-start' }]}>
         <View style={{ flex: 1, gap: 4 }}>
           <Field
+            onPage
             value={name}
             onChangeText={(t) => {
               setName(t);
