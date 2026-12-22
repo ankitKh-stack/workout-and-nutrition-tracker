@@ -89,17 +89,16 @@ type ListRowProps = {
   onPress?: () => void;
   right?: ReactNode;
   disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
 };
 
-export function ListRow({ title, subtitle, status, statusColor, onPress, right, disabled, style }: ListRowProps) {
+export function ListRow({ title, subtitle, status, statusColor, onPress, right, disabled }: ListRowProps) {
   const { styles, colors } = useTheme();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : undefined}
       onPress={onPress}
       disabled={disabled || !onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.buttonDisabled, style]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.buttonDisabled]}
     >
       <View style={styles.rowText}>
         <Text style={styles.rowTitle} numberOfLines={1}>

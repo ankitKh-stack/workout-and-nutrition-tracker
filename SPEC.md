@@ -219,7 +219,7 @@ These terms are used throughout the spec. They are defined for a reader who has 
    - Drop set: "Drop set", reps and weight.
    - Partial reps: "Partial reps", reps, and read-only text showing the parent set's weight ("at 20 kg", or "at — kg" if the parent weight is empty). There is no weight field.
    - Superset: "Superset: Triceps pushdown" (the partner exercise's name, plus its variation name in brackets if it differs) on a line of its own, shortened with an ellipsis if it is too long, over reps and weight.
-   - Superset partner sets that were started from another exercise (see below) follow this exercise's sets as capsules labelled "Superset with Bicep curl, Set 2", with reps and weight, so they can be edited from either side. They have no ×.
+   - Superset partner sets that were started from another exercise (see below) follow this exercise's sets as capsules labelled "Superset with Bicep curl, Set 2", with reps and weight, so they can be edited from either side. Their label is never shortened, and they have no ×.
 6. "Add set" text action at the end of the list. Tapping it shows two choices: "Working set" (first) and "Warm-up set".
 
 **Fields and controls:**

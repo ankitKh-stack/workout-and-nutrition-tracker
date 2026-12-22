@@ -33,6 +33,7 @@ export default function NutritionScreen() {
   const [log, targets] = data ?? [];
 
   const open = openMeal === undefined ? log?.meals.find((m) => m.entries.length > 0)?.meal : openMeal;
+  const shownMeal = log?.meals.find((m) => m.meal === open && m.entries.length > 0)?.meal;
   const noTargets = targets && Object.values(targets).every((t) => t === null);
 
   return (
@@ -48,24 +49,22 @@ export default function NutritionScreen() {
             <TargetCapsules key={data ? 'loaded' : 'loading'} totals={log?.totals} targets={targets} />
             {noTargets ? <Button label="Set targets" variant="link" onPress={() => router.push('/more/targets', { withAnchor: true })} /> : null}
             <View style={[styles.card, { paddingVertical: 4, gap: 0 }]}>
-              {MEALS.map(({ meal, label }, i) => {
-                return (
-                  <MealRow
-                    key={meal}
-                    label={label}
-                    section={log?.meals.find((m) => m.meal === meal)}
-                    // The nested area of an open Meal already sets it apart from the next one.
-                    divider={i > 0 && open !== MEALS[i - 1].meal}
-                    open={open === meal}
-                    onToggle={() => setOpenMeal(open === meal ? null : meal)}
-                    addDisabled={future}
-                    onAdd={() => {
-                      setOpenMeal(meal); // so the new Entry is in view on the way back
-                      router.push({ pathname: '/add-food', params: { date, meal } });
-                    }}
-                  />
-                );
-              })}
+              {MEALS.map(({ meal, label }, i) => (
+                <MealRow
+                  key={meal}
+                  label={label}
+                  section={log?.meals.find((m) => m.meal === meal)}
+                  // The nested area of an open Meal already sets it apart from the next one.
+                  divider={i > 0 && shownMeal !== MEALS[i - 1].meal}
+                  open={open === meal}
+                  onToggle={() => setOpenMeal(open === meal ? null : meal)}
+                  addDisabled={future}
+                  onAdd={() => {
+                    setOpenMeal(meal); // so the new Entry is in view on the way back
+                    router.push({ pathname: '/add-food', params: { date, meal } });
+                  }}
+                />
+              ))}
             </View>
           </>
         )}
@@ -149,6 +148,7 @@ function MealRow({
               onPress={() => router.push({ pathname: '/food-amount', params: { entryId: e.id } })}
               style={({ pressed }) => [
                 { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingVertical: 8 },
+                // The usual hairline colour doesn't show on the nested area.
                 i > 0 && { borderTopWidth: 1, borderTopColor: colors.raised },
                 pressed && styles.pressed,
               ]}
@@ -186,9 +186,10 @@ function TargetCapsules({ totals, targets }: { totals: Numbers | undefined; targ
     const eaten = totals ? whole(totals[key]) : '—';
     const p = totals && targets ? targetProgress(totals[key], targets[key]) : null;
     const over = p !== null && Math.round(p.over) > 0;
-    const lines = calories
-      ? ['kcal eaten', p && (over ? `${whole(p.over)} over` : `${whole(p.left)} left`)]
-      : [p && `of ${whole(p.target)} g`, over && `${whole(p.over)} g over`, label];
+    const progress = calories
+      ? [p && (over ? `${whole(p.over)} over` : `${whole(p.left)} left`)]
+      : [p && `of ${whole(p.target)} g`, over && `${whole(p.over)} g over`];
+    const lines = calories ? ['kcal eaten', ...progress] : [...progress, label];
     const content = (color: string) => (
       <>
         <Text
@@ -218,9 +219,7 @@ function TargetCapsules({ totals, targets }: { totals: Numbers | undefined; targ
         key={key}
         accessible
         role="group"
-        accessibilityLabel={[calories ? 'Calories' : label, calories ? `${eaten} kcal eaten` : `${eaten} g eaten`, ...lines.slice(calories ? 1 : 0, calories ? 2 : -1)]
-          .filter(Boolean)
-          .join(', ')}
+        accessibilityLabel={[label, `${eaten} ${calories ? 'kcal' : 'g'} eaten`, ...progress].filter(Boolean).join(', ')}
         style={{ flexGrow: calories ? 1.9 : 1, flexShrink: 1, flexBasis: calories && stacked ? '100%' : 0 }}
       >
         <FillCapsule

@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { ErrorView, PageHeader } from '@/components/ui';
 import { getCalendarWorkouts, type CalendarWorkout } from '@/data/repository';
@@ -44,6 +44,7 @@ export default function CalendarScreen() {
   const db = useSQLiteContext();
   const { styles, colors, theme } = useTheme();
   const { unit } = useSettings();
+  const smallPhone = useWindowDimensions().width < 380;
   const { data: workouts, error, reload } = useFocusData(() => getCalendarWorkouts(db), [db]);
   const [month, setMonth] = useState(() => firstOfMonth(new Date()));
   const [selected, setSelected] = useState<string | null>(null);
@@ -128,7 +129,8 @@ export default function CalendarScreen() {
             {navButton('›', canGoForward, () => goTo(1), 'Next month')}
           </View>
 
-          <View style={{ gap: 7, marginTop: 2 }}>
+          {/* On a small phone the grid is wider than the rest of the panel, so each date keeps a 44-point touch area. */}
+          <View style={{ gap: 7, marginTop: 2, marginHorizontal: smallPhone ? -12 : 0 }}>
             <View style={{ flexDirection: 'row', gap: 6 }}>
               {WEEKDAYS.map((d, i) => (
                 <Text key={i} style={[styles.label, { flex: 1, fontSize: 11, lineHeight: 15, textAlign: 'center' }]}>

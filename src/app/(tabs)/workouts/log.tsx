@@ -427,7 +427,8 @@ function AttachedCapsule({
         {/* With large text the numbers go under the label. */}
         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
           <Text
-            numberOfLines={1}
+            // Another exercise's superset ends with its set number, which must stay in view.
+            numberOfLines={onRemove ? 1 : undefined}
             accessibilityLabel={`${label}, ${done ? 'logged' : 'not logged'}`}
             style={[
               styles.bodyStrong,

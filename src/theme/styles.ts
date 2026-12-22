@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native';
 
 import { fonts, type Palette } from '@/theme/palette';
 
-// Type scale: 12 / 14 / 16 / 20 / 25 / 29, with 11, 13 and 15 where the mockups use them. Weights 300, 400, 500 and 600 only.
+// Type scale: 12 / 14 / 16 / 20 / 25 / 29, with 11, 13, 15, 19 and 34 where the mockups use them. Weights 300, 400, 500 and 600 only.
 // Numbers ask for tabular figures so digits line up and do not jitter as they update.
 const tabular = { fontVariant: ['tabular-nums' as const] };
 
