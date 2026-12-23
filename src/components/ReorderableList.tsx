@@ -26,6 +26,8 @@ type Props<T> = {
 
 type Layout = { y: number; height: number };
 
+const SLIDE_MS = 150;
+
 const move = (keys: string[], from: number, to: number) => {
   const next = keys.slice();
   const [key] = next.splice(from, 1);
@@ -38,13 +40,15 @@ const move = (keys: string[], from: number, to: number) => {
  * on React Native's own PanResponder and Animated, so it works in Expo Go.
  *
  * Holding a row (long press) picks it up; moving the finger drags it while
- * the other rows slide out of its way; letting go drops it there. Screen
+ * the other rows slide out of its way; letting go glides it into place. Screen
  * readers get "Move up" and "Move down" actions on each row instead.
  */
 export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDragChange, gap = 12, disabled }: Props<T>) {
   // The order just dropped, shown until the saved order comes back in `items`.
   const [pending, setPending] = useState<string[] | null>(null);
   const [activeKey, setActiveKey] = useState<string | null>(null);
+  // Part of every row's React key; goes up with each drop (see `end`).
+  const [drops, setDrops] = useState(0);
   useEffect(() => setPending(null), [items]);
 
   const byKey = new Map(items.map((item) => [keyOf(item), item]));
@@ -55,6 +59,7 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
   const layouts = useRef(new Map<string, Layout>());
   const offsets = useRef(new Map<string, Animated.Value>());
   const dy = useRef(new Animated.Value(0)).current;
+  const scale = useRef(new Animated.Value(1)).current;
   const active = useRef<string | null>(null);
   const target = useRef(0);
   const granted = useRef(false);
@@ -82,11 +87,24 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
     const to = target.current;
     active.current = null;
     granted.current = false;
-    dy.setValue(0);
-    offsets.current.forEach((v) => v.setValue(0));
-    setActiveKey(null);
     callbacks.current.onDragChange?.(false);
-    if (from !== -1 && from !== to) commit(move(keysRef.current, from, to));
+    const next = from === -1 ? keysRef.current : move(keysRef.current, from, to);
+    // The row's new slot is past every row it was dragged over.
+    const passed = from < to ? keysRef.current.slice(from + 1, to + 1) : keysRef.current.slice(to, from);
+    const distance = passed.reduce((sum, k) => sum + (layouts.current.get(k)?.height ?? 0) + callbacks.current.gap, 0);
+    Animated.parallel([
+      Animated.timing(dy, { toValue: from < to ? distance : -distance, duration: SLIDE_MS, useNativeDriver: false }),
+      Animated.timing(scale, { toValue: 1, duration: SLIDE_MS, useNativeDriver: false }),
+    ]).start(() => {
+      // Saves even if the glide was cut short, e.g. by leaving the screen.
+      setActiveKey(null);
+      if (from === -1 || from === to) return;
+      // Setting the shifts back to 0 would show before React renders the new order, flashing the old one.
+      // New keys mount fresh rows without shifts instead, in the same render as the new order.
+      offsets.current.clear();
+      setDrops((n) => n + 1);
+      commit(next);
+    });
   };
 
   // Slides the other rows out of the way of the dragged one.
@@ -108,7 +126,7 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
     list.forEach((k, i) => {
       if (i === from) return;
       const shift = from < i && i <= to ? -step : to <= i && i < from ? step : 0;
-      Animated.timing(offsetOf(k), { toValue: shift, duration: 150, useNativeDriver: false }).start();
+      Animated.timing(offsetOf(k), { toValue: shift, duration: SLIDE_MS, useNativeDriver: false }).start();
     });
   };
 
@@ -137,11 +155,13 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
   const handlersFor = (key: string, index: number): DragHandlers => ({
     delayLongPress: 300,
     onLongPress: () => {
-      if (disabled) return;
+      // activeKey is still set while a dropped row glides into place.
+      if (disabled || activeKey !== null) return;
       active.current = key;
       target.current = index;
       granted.current = false;
       dy.setValue(0);
+      scale.setValue(1.02);
       setActiveKey(key);
       callbacks.current.onDragChange?.(true);
     },
@@ -172,12 +192,12 @@ export function ReorderableList<T>({ items, keyOf, renderItem, onReorder, onDrag
         const isActive = key === activeKey;
         return (
           <Animated.View
-            key={key}
+            key={`${drops}:${key}`}
             onLayout={(e) => layouts.current.set(key, { y: e.nativeEvent.layout.y, height: e.nativeEvent.layout.height })}
             style={{
               zIndex: isActive ? 10 : 0,
               elevation: isActive ? 8 : 0,
-              transform: [{ translateY: isActive ? dy : offsetOf(key) }, { scale: isActive ? 1.02 : 1 }],
+              transform: [{ translateY: isActive ? dy : offsetOf(key) }, { scale: isActive ? scale : 1 }],
             }}
           >
             {renderItem(byKey.get(key)!, { handlers: handlersFor(key, index), active: isActive, index })}
