@@ -40,8 +40,8 @@ export type Palette = {
   onBlueMuted: string;
   /** The short line that joins an intensifier's capsule to its set. */
   join: string;
-  /** Calendar: "no workout", then zero volume and levels 1–4, weakest to strongest. */
-  shades: Record<ShadeLevel, string>;
+  /** Calendar: "no workout", then levels 1–4, weakest to strongest. Zero volume is an outline (zeroOutline). */
+  shades: Record<Exclude<ShadeLevel, 'zero'>, string>;
   /** Thin outline that marks a zero-volume capsule. */
   zeroOutline: string;
   /** Orange is only for food. */
@@ -78,7 +78,7 @@ export const palettes: Record<ThemeName, Palette> = {
     join: '#8fb8e8',
     onBlueMuted: '#3b536c',
     // Darker means more progress.
-    shades: { none: '#e2ecf6', zero: '#d0e1f6', 1: '#bcd6f5', 2: '#7fb0ec', 3: '#2f74d3', 4: '#174e9b' },
+    shades: { none: '#e2ecf6', 1: '#bcd6f5', 2: '#7fb0ec', 3: '#2f74d3', 4: '#174e9b' },
     zeroOutline: '#7fb0ec',
     calories: '#ffab68',
     macro: '#ffd0a8',
@@ -109,7 +109,7 @@ export const palettes: Record<ThemeName, Palette> = {
     join: '#336eb0',
     onBlueMuted: '#c3d7ee',
     // On a dark ground the strongest level is the brightest.
-    shades: { none: '#26394d', zero: '#254566', 1: '#24507f', 2: '#336eb0', 3: '#76b0f8', 4: '#c4defd' },
+    shades: { none: '#26394d', 1: '#24507f', 2: '#336eb0', 3: '#76b0f8', 4: '#c4defd' },
     zeroOutline: '#7fb0ec',
     calories: '#f59a55',
     macro: '#c9733a',

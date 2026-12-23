@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { onShade, palettes, type ThemeName } from '../src/theme/palette.ts';
 
 const themes: ThemeName[] = ['light', 'dark'];
-const levels = ['none', 'zero', 1, 2, 3, 4] as const;
+const levels = ['none', 1, 2, 3, 4] as const;
 
 /** WCAG relative luminance of a #rrggbb colour. */
 function luminance(hex: string): number {
@@ -55,7 +55,7 @@ for (const theme of themes) {
     assert.deepEqual(failing, []);
   });
 
-  test(`${theme}: the six calendar shades differ and get steadily stronger`, () => {
+  test(`${theme}: the five calendar shades differ and get steadily stronger`, () => {
     // Stronger is darker in the light theme and brighter in the dark one.
     const strength = levels.map((l) => (theme === 'light' ? -1 : 1) * luminance(c.shades[l]));
     for (let i = 1; i < strength.length; i++) {
